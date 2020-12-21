@@ -2,5 +2,49 @@ We can measure the performance of the computation on the CPU in order to get a r
 
 1. We first do this with no memory access
 
-    This is done using the kernels (`*::calc_dry`) in [`helpers/cpu_kernel.h`](https://github.com/nacs-lab/datastream-test/blob/47f4417fd1c92a0485dc8f686510f0616fdf56b5/helpers/cpu_kernel.h)
-    The test itself is in [`cpu-single-thread-dry.cpp`](https://github.com/nacs-lab/datastream-test/blob/47f4417fd1c92a0485dc8f686510f0616fdf56b5/test/cpu/cpu-single-thread-dry.cpp)
+    This is done using the kernels (`*::calc_dry`) in [`helpers/cpu_kernel.h`](https://github.com/nacs-lab/datastream-test/blob/ddd7565216a5f354aa151df828375fd56a07f63e/helpers/cpu_kernel.h)
+    The test itself is in [`cpu-single-thread-dry.cpp`](https://github.com/nacs-lab/datastream-test/blob/ddd7565216a5f354aa151df828375fd56a07f63e/test/cpu/cpu-single-thread-dry.cpp)
+
+    1. Test machine 1:
+
+        CPU: Intel Core i9-10885H
+
+        Kernel: AVX2
+
+        Compiler: GCC 10.2.0
+
+        Kernel disassembly (with dependency chain depth labeled):
+
+        ```asm
+        0x1b08:   vmulps %ymm1,%ymm0,%ymm3 ; 1
+        0x1b0c:   vcvtps2dq %ymm3,%ymm5 ; 2
+        0x1b10:   vcvtdq2ps %ymm5,%ymm4 ; 3
+        0x1b14:   vsubps %ymm4,%ymm3,%ymm3 ; 4
+        0x1b18:   vpslld $0x1f,%ymm5,%ymm4 ; 3
+        0x1b1d:   vmulps %ymm3,%ymm3,%ymm6 ; 5
+        0x1b21:   vpxor  %ymm3,%ymm4,%ymm4 ; 5
+        0x1b25:   vmovaps %ymm6,%ymm3 ; 5* (assume the move is free)
+        0x1b29:   vfmadd132ps %ymm9,%ymm8,%ymm3 ; 6
+        0x1b2e:   vfmadd132ps %ymm6,%ymm7,%ymm3 ; 7
+        0x1b33:   vmulps %ymm4,%ymm6,%ymm6 ; 6
+        0x1b37:   vfmadd132ps %ymm6,%ymm4,%ymm3 ; 8
+        0x1b3c:   vmulps %ymm3,%ymm2,%ymm3 ; 9
+        0x1b40:   add    $0x1,%rax
+        0x1b44:   cmp    %rax,%rsi
+        0x1b47:   jne    0x1b08
+        ```
+
+        With the cpu frequency governor set to powersave,
+        each sample takes approximately `0.217 ns` as measured in the program.
+
+        `perf` (with background subtraction) shows that for computing `2^35` samples,
+        the total time is `7.46 s`,
+        the number of cycles is `26,649,208,370` (`3.57 GHz`)
+        with `68,731,462,107` instructions (IPC of `2.58`).
+        The instruction count matches well with the expected value of
+        `68,719,476,736` (`16` per inner loop and `8` samples per loop).
+        Within each loop, there are `13` AVX/AVX2 instructions
+        (including a `vpxor` which has a higher throughput and a `vmovaps` which is likely free)
+        which forms a long dependency chain and
+        each iteration takes approximately `6.2` cycles to execute which is pretty good
+        given that there are only two floating point vector ALU per core.
