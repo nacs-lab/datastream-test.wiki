@@ -206,3 +206,40 @@ We can measure the performance of the computation on the CPU in order to get a r
             OTOH, if the data is in `L3` cache or the main memory, the non-temporal store
             will have equal or better performance.
             The bandwidth to main memory we achieved in this case is `17.3 GiB/s`.
+
+
+    2. Intel Core i7-6700K
+
+        L1d: 128 KiB
+
+        L2: 1 MiB
+
+        L3: 8 MiB
+
+        1. Normal stores
+
+            As a "client" \*Lake cpu with AVX2 and no AVX512,
+            this behaves very similar to the i9-10885H.
+            For some reason, though, the outter loop doesn't seem to have too much effect
+            and the increased in the instruction is completely taken care of by increase in IPC.
+            The maximum performance achieved for normal store is `0.201` ns, `2.375` instructions
+            and `0.824` cycles per elements with the time and cycles increased to
+            `0.216` ns, `0.884` cycles and `0.308` ns, `1.260` cycles
+            for the `4 MiB` and the `64 MiB` buffer sizes respectively.
+            The added cost for cache miss appears to be `3.48` cycles per iteration
+            for the `64 MiB` buffer.
+
+            The cache reference rate is also very similar to i9-10885H at
+            `0.130`, `0.138` and `0.147` per element
+            for `0.5 MiB`, `4 MiB` and `64 MiB` buffer size
+            and a cache miss of `0.0947` (`64.4 %`) for the `64 MiB` buffer.
+            Maximum main memory bandwidth achieved is `13.0 GiB/s`.
+
+        2. Non-temporal stores
+
+            The non-temporal version is also very similar to i9-10885H.
+            The store causes about `0.039` cycles or `0.010` ns compared to the fastest
+            normal store version but the cost is relatively constant for different buffer sizes.
+            The costs for the `0.5 MiB` and `64 MiB` sizes are
+            `0.211` ns, `0.864` cycles and `0.215` ns, `0.877` cycles respectively.
+            The main memory bandwidth achieved is `18.6 GiB/s` (`64 MiB` buffer).
