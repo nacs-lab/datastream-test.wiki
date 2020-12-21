@@ -48,3 +48,47 @@ We can measure the performance of the computation on the CPU in order to get a r
         which forms a long dependency chain and
         each iteration takes approximately `6.2` cycles to execute which is pretty good
         given that there are only two floating point vector ALU per core.
+
+    2. Test machine 2:
+
+        CPU: Intel Core i9-7900X
+
+        Kernel: AVX512
+
+        Compiler: GCC 7.5.0
+
+        Kernel disassembly (with dependency chain depth labeled):
+
+        ```asm
+        0x18b0:   vmulps %zmm1,%zmm0,%zmm3 ; 1
+        0x18b6:   vcvtps2dq %zmm3,%zmm5 ; 2
+        0x18bc:   vcvtdq2ps %zmm5,%zmm4 ; 3
+        0x18c2:   vsubps %zmm4,%zmm3,%zmm3 ; 4
+        0x18c8:   vpslld $0x1f,%zmm5,%zmm4 ; 3
+        0x18cf:   vmulps %zmm3,%zmm3,%zmm6 ; 5
+        0x18d5:   vpxorq %zmm3,%zmm4,%zmm4 ; 5
+        0x18db:   vmovaps %zmm6,%zmm3 ; 5* (assume the move is free)
+        0x18e1:   vfmadd132ps %zmm9,%zmm8,%zmm3 ; 6
+        0x18e7:   vfmadd132ps %zmm6,%zmm7,%zmm3 ; 7
+        0x18ed:   vmulps %zmm4,%zmm6,%zmm6 ; 6
+        0x18f3:   vfmadd132ps %zmm6,%zmm4,%zmm3 ; 8
+        0x18f9:   vmulps %zmm2,%zmm3,%zmm3 ; 9
+        0x18ff:   add    $0x1,%rax
+        0x1903:   cmp    %rax,%rsi
+        0x1906:   jne    0x18b0
+        ```
+
+        With the cpu frequency governor set to performance,
+        each sample takes approximately `0.105 ns` as measured in the program.
+
+        `perf` (with background subtraction) shows that for computing `2^36` samples,
+        the total time is `7.22 s`,
+        the number of cycles is `28,498,095,992` (`3.95 GHz`)
+        with `68,730,079,580` instructions (IPC of `2.41`).
+        The instruction count matches well with the expected value of
+        `68,719,476,736` (`16` per inner loop and `16` samples per loop).
+        Within each loop, there are `13` AVX512 instructions
+        (including a `vpxor` which has a higher throughput and a `vmovaps` which is likely free)
+        which forms a long dependency chain and
+        each iteration takes approximately `6.6` cycles to execute which is worse
+        than the i9-10885H but is still pretty good.
