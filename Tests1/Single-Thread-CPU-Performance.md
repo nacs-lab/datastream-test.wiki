@@ -113,3 +113,96 @@ We can measure the performance of the computation on the CPU in order to get a r
     We can potentially break down the dependency chain by changing how the polynomial is evaluated
     but I'm happy enough for now. (If this is the only limit we hit
     we should be able to generate about `134` traps on the i9-7900X).
+
+2. Next, we'll do this while writing the results to memory.
+   We'll test a few different buffer sizes that fits into different level of caches
+   and monitor the cache reference/miss performance counter at the same time.
+   We'll also test both normal stores and non-temporal stores to see if there's a difference
+   between the achievable bandwidth.
+
+    We tested using the following buffer sizes: `4 KiB`, `0.5 MiB`, `4 MiB` and `64 MiB`.
+    On all three of the machine we tested, these covers all four possible cases
+    with respect to fitting in the 3 different level of caches.
+
+    1. Intel Core i9-10885H
+
+        L1d: 256 KiB
+
+        L2: 2 MiB
+
+        L3: 16 MiB
+
+        1. Normal stores
+
+            The instructions per element is `2.375`
+            (i.e. `3` extra instructions per loop iteration for store and address computation,
+            not particularly efficient but OK, see below).
+            The version with a very small buffer has a slightly higher instruction count
+            due to the large amount of iteration in the outer loop.
+
+            For a buffer size of `4 KiB`, which is much smaller than `L1d` cache,
+            there is no cache references or misses recorded.
+            The performance is affected slightly by the higher instruction count
+            with each elements costing `0.230` ns, `2.382` instructions and `0.823` cycles
+            on average (IPC: `2.89`).
+
+            For a `0.5 MiB` buffer, which should be in `L2` cache,
+            there are `0.133` cache references per element (or `0.106` per loop iteration)
+            but no cache misses.
+            This somewhat disagrees with the document for `PERF_COUNT_HW_CACHE_REFERENCES`
+            (in `perf_event_open(2)`) which states that this is usually
+            the "Last Level Cache accesses" since we should not be hitting the `L3` just yet
+            (of course it does say this is CPU dependent).
+            With fewer instructions, this actually achieved the best performance
+            among the sizes tested with each elements costing `0.225` ns,
+            `2.375` instructions and `0.806` cycles (IPC: `2.95`).
+
+            The `4 MiB` buffer is very similar to the `0.5 MiB` one,
+            with the cache references increased to `0.144` per element (or `1.15` per iteration).
+            The cache miss rate is still very low (`< 1 %`) but is now significantly non-zero.
+            Since we are now in the `L3` cache I assume the cache miss is caused by
+            competition with other cores and processes on the machine.
+            The cost per element is `0.230` ns, `2.375` instructions and `0.823` cycles
+            (IPC: `2.89`) so there appears to be a small cost due to memory access at this size.
+
+            Finally, the `64 MiB` buffer is larger than the `L3` cache.
+            The cache references increased to `0.151` per element (or `1.21` per iteration)
+            and the cache miss is `0.0836` per element (or `55.3 %` cache miss rate).
+            This observation appears to agree with the document that the cache miss rate
+            is with respect to the LLC.
+            The cost per element is `0.253` ns, `2.375` instructions and `0.900` cycles
+            (IPC: `2.64`). Compared to the `0.5 MiB` buffer,
+            the cost per store appears to be about `0.75` cycle.
+            (It's also about `1.12` cycle per cache miss but I'm not sure if that's meaningful).
+            The maximum main memory bandwidth we achieved is about `15.8 GiB/s`.
+            I cannot find a reference explaining the bandwidth limitation
+            of a single thread to the main memory
+            (given that there is enough bandwidth to the L3 cache,
+            maybe related to that the L3 cache is multiple slices connected via a ring bus)
+            but this does seem to be the range what other people can achieve as well
+            on similar chips. At least this is higher than 1/8 the maximum memory
+            bandwidth of `45.8 GiB/s` from all the cores.
+
+            Another interesting observation is that the cache reference count is about
+            one per `32` bytes. This does not change too much when switching to the
+            SSE2 kernel even though the store instruction isn't one per `32` bytes anymore.
+            I suspect this is related to the fact that the bus between the `L2` and `L3`
+            cache is `32` bytes.
+
+        2. Non-temporal stores
+
+            When using non-temporal stores, the cache reference and miss are almost zero
+            for all buffer sizes (there is a very small amount of cache references
+            for the `64 MiB` buffer, less than `0.1 %` that of the normal stores).
+            The performance also remains almost constant across all the sizes.
+            GCC generates an address computation with one fewer instruction for this version
+            (hense why I said the normal store version may not be the most efficient).
+            The cost per element is `2.25` instructions (`2` extra instructions per iteration)
+            `0.230` to `0.231` ns and `0.823` to `0.826` cycles.
+            (The `4 KiB` buffer has a higher time and instruction/cycle count
+            due to the outter loop.) This suggests that
+            when the data can fit in the `L1d` or `L2` cache, the non-temporal stores
+            can decrease the performance.
+            OTOH, if the data is in `L3` cache or the main memory, the non-temporal store
+            will have equal or better performance.
+            The bandwidth to main memory we achieved in this case is `17.3 GiB/s`.
