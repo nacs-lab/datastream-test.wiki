@@ -2,12 +2,14 @@ We can measure the performance of the computation on the CPU in order to get a r
 
 1. We first do this with no memory access
 
-    This is done using the kernels (`*::calc_dry`) in [`helpers/cpu_kernel.h`](https://github.com/nacs-lab/datastream-test/blob/ddd7565216a5f354aa151df828375fd56a07f63e/helpers/cpu_kernel.h)
-    The test itself is in [`cpu-single-thread-dry.cpp`](https://github.com/nacs-lab/datastream-test/blob/ddd7565216a5f354aa151df828375fd56a07f63e/test/cpu/cpu-single-thread-dry.cpp)
+    This is done using the kernels (`*::calc_dry`) in [`helpers/cpu_kernel.h`](https://github.com/nacs-lab/datastream-test/blob/3d87056bdc8517572fac02afd76967e416acbc2e/helpers/cpu_kernel.h)
+    The test itself is in [`cpu-single-thread-dry.cpp`](https://github.com/nacs-lab/datastream-test/blob/3d87056bdc8517572fac02afd76967e416acbc2e/test/cpu/cpu-single-thread-dry.cpp)
 
     1. Test machine 1:
 
         CPU: Intel Core i9-10885H
+
+        CPU frequency governor: powersave
 
         Kernel: AVX2
 
@@ -34,24 +36,21 @@ We can measure the performance of the computation on the CPU in order to get a r
         0x1b47:   jne    0x1b08
         ```
 
-        With the cpu frequency governor set to powersave,
-        each sample takes approximately `0.217 ns` as measured in the program.
-
-        `perf` (with background subtraction) shows that for computing `2^35` samples,
-        the total time is `7.46 s`,
-        the number of cycles is `26,649,208,370` (`3.57 GHz`)
-        with `68,731,462,107` instructions (IPC of `2.58`).
-        The instruction count matches well with the expected value of
-        `68,719,476,736` (`16` per inner loop and `8` samples per loop).
+        Calculating `2^35` elements in total,
+        each element takes `0.216` ns, `2.00` insts and `0.772` cycles
+        as measured in the program.
+        This corresponds to a frequency of `3.57` GHz and an IPC of `2.59`.
         Within each loop, there are `13` AVX/AVX2 instructions
         (including a `vpxor` which has a higher throughput and a `vmovaps` which is likely free)
         which forms a long dependency chain and
-        each iteration takes approximately `6.2` cycles to execute which is pretty good
+        each iteration takes approximately `6.18` cycles to execute which is pretty good
         given that there are only two floating point vector ALU per core.
 
     2. Test machine 2:
 
         CPU: Intel Core i7-6700K
+
+        CPU frequency governor: powersave
 
         Kernel: AVX2
 
@@ -59,21 +58,18 @@ We can measure the performance of the computation on the CPU in order to get a r
 
         Kernel: same as machine 1
 
-        With the cpu frequency governor set to powersave,
-        each sample takes approximately `0.191 ns` as measured in the program.
-
-        `perf` (with background subtraction) shows that for computing `2^35` samples,
-        the total time is `6.57 s`,
-        the number of cycles is `26,985,108,261` (`4.11 GHz`)
-        with `68,733,658,246` instructions (IPC of `2.55`).
-        The instruction count matches well with the expected value of
-        `68,719,476,736` (`16` per inner loop and `8` samples per loop).
-        Each loop iteration is the same as machine 1 but it takes approximately `6.3` cycles
-        which is slightly slower.
+        Calculating `2^35` elements in total,
+        each element takes `0.190` ns, `2.00` insts and `0.780` cycles
+        as measured in the program.
+        This corresponds to a frequency of `4.11` GHz and an IPC of `2.56`.
+        Each loop iteration is the same as machine 1
+        but it takes a slightly longer `6.24` cycles compared to i9-10885H.
 
     3. Test machine 3:
 
         CPU: Intel Core i9-7900X
+
+        CPU frequency governor: performance
 
         Kernel: AVX512
 
@@ -100,18 +96,13 @@ We can measure the performance of the computation on the CPU in order to get a r
         0x1906:   jne    0x18b0
         ```
 
-        With the cpu frequency governor set to performance,
-        each sample takes approximately `0.105 ns` as measured in the program.
-
-        `perf` (with background subtraction) shows that for computing `2^36` samples,
-        the total time is `7.22 s`,
-        the number of cycles is `28,498,095,992` (`3.95 GHz`)
-        with `68,730,079,580` instructions (IPC of `2.41`).
-        The instruction count matches well with the expected value of
-        `68,719,476,736` (`16` per inner loop and `16` samples per loop).
+        Calculating `2^36` elements in total,
+        each element takes `0.104` ns, `1.00` insts and `0.415` cycles
+        as measured in the program.
+        This corresponds to a frequency of `3.99` GHz and an IPC of `2.41`.
         The loop body is also the same as previous ones
         except for the change from `ymm`s to `zmm`s.
-        Each iteration takes approximately `6.6` cycles to execute
+        Each iteration takes approximately `6.64` cycles to execute
         which is slightly worse still than the i7-6700K but is still pretty good.
 
     Other than the obvious frequency difference and the vector width,
