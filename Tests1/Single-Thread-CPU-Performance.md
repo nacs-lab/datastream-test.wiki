@@ -5,9 +5,7 @@ We can measure the performance of the computation on the CPU in order to get a r
     This is done using the kernels (`*::calc_dry`) in [`helpers/cpu_kernel.h`](https://github.com/nacs-lab/datastream-test/blob/3d87056bdc8517572fac02afd76967e416acbc2e/helpers/cpu_kernel.h)
     The test itself is in [`cpu-single-thread-dry.cpp`](https://github.com/nacs-lab/datastream-test/blob/3d87056bdc8517572fac02afd76967e416acbc2e/test/cpu/cpu-single-thread-dry.cpp)
 
-    1. Test machine 1:
-
-        CPU: Intel Core i9-10885H
+    1. Intel Core i9-10885H
 
         CPU frequency governor: powersave
 
@@ -46,9 +44,7 @@ We can measure the performance of the computation on the CPU in order to get a r
         each iteration takes approximately `6.18` cycles to execute which is pretty good
         given that there are only two floating point vector ALU per core.
 
-    2. Test machine 2:
-
-        CPU: Intel Core i7-6700K
+    2. Intel Core i7-6700K
 
         CPU frequency governor: powersave
 
@@ -65,9 +61,7 @@ We can measure the performance of the computation on the CPU in order to get a r
         Each loop iteration is the same as machine 1
         but it takes a slightly longer `6.24` cycles compared to i9-10885H.
 
-    3. Test machine 3:
-
-        CPU: Intel Core i9-7900X
+    3. Intel Core i9-7900X
 
         CPU frequency governor: performance
 
