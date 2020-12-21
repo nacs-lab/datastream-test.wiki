@@ -223,7 +223,7 @@ We can measure the performance of the computation on the CPU in order to get a r
             For some reason, though, the outter loop doesn't seem to have too much effect
             and the increased in the instruction is completely taken care of by increase in IPC.
             The maximum performance achieved for normal store is `0.201` ns, `2.375` instructions
-            and `0.824` cycles per elements with the time and cycles increased to
+            and `0.824` cycles per element with the time and cycles increased to
             `0.216` ns, `0.884` cycles and `0.308` ns, `1.260` cycles
             for the `4 MiB` and the `64 MiB` buffer sizes respectively.
             The added cost for cache miss appears to be `3.48` cycles per iteration
@@ -243,3 +243,57 @@ We can measure the performance of the computation on the CPU in order to get a r
             The costs for the `0.5 MiB` and `64 MiB` sizes are
             `0.211` ns, `0.864` cycles and `0.215` ns, `0.877` cycles respectively.
             The main memory bandwidth achieved is `18.6 GiB/s` (`64 MiB` buffer).
+
+    3. Intel Core i9-7900X
+
+        L1d: 32 KiB
+
+        L2: 1 MiB
+
+        L3: 13.75 MiB
+
+        Despite being a desktop processor (Core series),
+        the michroarchitecture is actually "Skylake (server)".
+        This means that in additional to the availability of AVX512,
+        the memory system is also different from the "\*Lake (client)" microarch
+        in the other two CPUs.
+
+        1. Normal stores
+
+            Other than a slight increase in the instruction count the `4 KiB` and `0.5 MiB`
+            buffer size have exactly the same performance of
+            `0.107` ns and `0.429` cycles per element.
+            Contrary to and as stated in the perf document,
+            the cache reference and miss rate is basically zero
+            when the data can fit in the `L2` cache.
+            As we move to the `L3` cache with the `4 MiB` buffer,
+            the cache refs rate becomes `0.0625` per element with no misses
+            and the cost per element becomes `0.148` ns and `0.592` cycles.
+            For main memory with the `64 MiB` buffer, the cache refs and miss rate are
+            `0.0619` and `0.0495` (`80 %`) per element and the performance drops to
+            `0.278` ns and `1.11` cycles per element, a cost of `10.9` cycles
+            per loop iteration.
+            The main memory bandwidth achieved is `14.4 GiB/s`.
+
+            Note that the cache reference rates corresponds to about `64` bytes per reference.
+            This agrees with the `64` bytes wide interface between the `L2` and `L3` cache
+            on the Skylake (server) microarch.
+
+        2. Non-temporal stores
+
+            The cost stays very flat at `0.174` - `0.178` ns and `0.685` - `0.697` cycles
+            per element. This is significantly slower than the performance
+            when we hit the L3 cache but is also significantly faster than
+            when the normal stores hits the main memory.
+            Bandwidth achieved is about `22.5 GiB/s`.
+
+    In general, I'm a little bit surprised that the cache miss rate is so high
+    for such a predictable memory access pattern.
+    I'll assume it's caused by reaching a limit of single thread memory bandwidth
+    so that the prefetcher simply cannot keep up.
+    We've confirmed that staying in L2 adds very little cost even when we are only computing
+    a single sine wave. We also checked the overhead of the non-temporal write.
+    With enough computation on the thread these limitations shouldn't be major problems.
+    In terms of the memory bandwidth, it'll be more interesting
+    when there are multiple threads running simultaneously.
+    This is what we'll test next.
