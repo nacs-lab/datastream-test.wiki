@@ -131,3 +131,25 @@ This will likely change when more threads are added.
         and the bytes per cycle drops when the frequency is increased
         so it is probably limited by the external/memory clock that isn't scaled
         with the CPU clock.
+
+    2. Intel Core i7-6700K
+
+        |Cache Level|Buffer Size|Bytes/ns|Bytes/cycle|
+        |-----------|-----------|--------|-----------|
+        |        L1d|      4 KiB|   123.4|       26.9|
+        |         L2|    0.5 MiB|    49.3|       10.7|
+        |         L3|      4 MiB|    42.7|        9.3|
+        |Main Memory|     64 MiB|    12.9|        2.8|
+
+    3. Intel Core i9-7900X
+
+        |Cache Level|Buffer Size|Bytes/ns|Bytes/cycle|
+        |-----------|-----------|--------|-----------|
+        |        L1d|      4 KiB|   246.1|       61.9|
+        |         L2|    0.5 MiB|    79.6|       19.9|
+        |         L3|      4 MiB|    27.0|        6.8|
+        |Main Memory|     64 MiB|    13.1|        3.3|
+
+        It seems that somehow there's a much bigger difference between the `L1d` bandwidth
+        and the `L3` bandwidth on this chip which seems to occur mostly between `L2` and `L3`.
+        Something about the core count and interconnect maybe?
