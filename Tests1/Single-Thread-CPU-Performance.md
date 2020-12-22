@@ -296,4 +296,4 @@ We can measure the performance of the computation on the CPU in order to get a r
     With enough computation on the thread these limitations shouldn't be major problems.
     In terms of the memory bandwidth, it'll be more interesting
     when there are multiple threads running simultaneously.
-    This is what we'll test next.
+    This is what we'll test [next](Ring-Buffer-Between-Two-Threads).

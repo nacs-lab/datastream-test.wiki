@@ -3,3 +3,5 @@ For the AWG (and also software radio) we need to compute a lot of sine functions
 The pages in this wiki will describe each of the measurements done, the motivation, the hardware used and the conclusion. I am planning to write this on the go as I do each tests. Because of this, there is a high chance that some of the conclusion I made will be incomplete or incorrect. However, I would still like to order these tests in chronological order but I'll add references if a future tests invalidate part of an earlier page. All the pages related to this initial testing will be stored under `Tests1` in the git repo for the wiki.
 
 1. [Single thread performance on CPU](Single-Thread-CPU-Performance)
+
+2. [Ring buffer between two threads](Ring-Buffer-Between-Two-Threads)
