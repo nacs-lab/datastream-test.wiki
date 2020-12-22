@@ -93,3 +93,41 @@ More concretely, here is a list of issues/options to investigate.
 Note that we'll only test two threads here so the communication channel between them can
 use the full memory bandwidth available to a core.
 This will likely change when more threads are added.
+
+1. Store memory bandwidth
+
+    Even though we are measuring the communication between the two threads
+    we'll start by measuring the write memory bandwidth from a single thread.
+    This is similar to the test we did previously
+    but will have minimum computation overhead on the threads
+    so it'll hopefully be memory bound.
+
+    The test is in [`cpu-write-bandwidth.cpp`](https://github.com/nacs-lab/datastream-test/blob/3886b7b71f7e3c682a5a7847f62fc509e68167c6/test/cpu/cpu-write-bandwidth.cpp).
+
+    1. Intel Core i9-10885H
+
+        When running under powersave frequency governer.
+
+        |Cache Level|Buffer Size|Bytes/ns|Bytes/cycle|
+        |-----------|-----------|--------|-----------|
+        |        L1d|      4 KiB|    95.5|       27.1|
+        |         L2|    0.5 MiB|    35.5|        9.9|
+        |         L3|      4 MiB|    33.6|        9.4|
+        |Main Memory|     64 MiB|    15.9|        4.5|
+
+        When running under performance frequency governer,
+        which on my laptop set the frequency of the CPU to max.
+
+        |Cache Level|Buffer Size|Bytes/ns|Bytes/cycle|
+        |-----------|-----------|--------|-----------|
+        |        L1d|      4 KiB|   128.7|       27.0|
+        |         L2|    0.5 MiB|    49.6|       10.3|
+        |         L3|      4 MiB|    47.1|        9.8|
+        |Main Memory|     64 MiB|    16.4|        3.4|
+
+        So it seems that the bandwidth to the cache is proportional to the clock
+        since the bytes per cycle is pretty much constant when we change the frequency.
+        On the other hand, the bandwidth to the main memory is more or less constant
+        and the bytes per cycle drops when the frequency is increased
+        so it is probably limited by the external/memory clock that isn't scaled
+        with the CPU clock.
