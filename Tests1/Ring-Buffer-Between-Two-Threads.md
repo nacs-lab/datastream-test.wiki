@@ -153,3 +153,9 @@ This will likely change when more threads are added.
         It seems that somehow there's a much bigger difference between the `L1d` bandwidth
         and the `L3` bandwidth on this chip which seems to occur mostly between `L2` and `L3`.
         Something about the core count and interconnect maybe?
+
+
+    The write bandwidth to `L1d` is fairly closed to the bus width between the CPU and the cache
+    which is `32` bytes for the client core and `64` bytes for the server core.
+    The bandwidth to the main memory also agrees with what we measured when the CPU is doing
+    additional computation (but still memory bound).
