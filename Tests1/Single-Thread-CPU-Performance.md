@@ -297,3 +297,7 @@ We can measure the performance of the computation on the CPU in order to get a r
     In terms of the memory bandwidth, it'll be more interesting
     when there are multiple threads running simultaneously.
     This is what we'll test [next](Ring-Buffer-Between-Two-Threads).
+
+    Note that some of the measurements here, especially the ones about cache reference count,
+    may be affected by the prefetcher.
+    Turning off the prefetcher produces a lower cache reference rate in some of the measurements.
