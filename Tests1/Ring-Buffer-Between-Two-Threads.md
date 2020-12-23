@@ -159,3 +159,30 @@ This will likely change when more threads are added.
     which is `32` bytes for the client core and `64` bytes for the server core.
     The bandwidth to the main memory also agrees with what we measured when the CPU is doing
     additional computation (but still memory bound).
+
+    Next, instead of measuring the ring buffer (what this page was supposed to be about),
+    I actually want to see first what effect memory access from other cores has.
+    For that, we'll basically repeat the same benchmark here,
+    but with a different number of other cores also running the same test.
+
+2. Store memory bandwidth with other threads
+
+    We use thread affinity to pin each thread to a core. We also use the same buffer size
+    on each threads and makes sure that the other threads are running throughout
+    the test.
+
+    1. Intel Core i9-10885H
+
+        When the buffer fits in the `L1d` cache, the result is roughly what we expected.
+        For a `8 KiB` buffer for each thread,
+        each element take `0.0381` ns or `0.137` cycles when the total thread count is
+        no more than 8 (i.e. core count). When hyperthreading/SMT is used,
+        the cost for each element becomes `0.0729` ns and `0.262` cycles
+        which is actually slightly better than twice the value for a single thread on each core.
+        When all 16 logical cores are used there is a slight decrease in frequency
+        from about `3.58` GHz to `3.36` GHz.
+
+        When the buffer fits in `L2` cache but not `L1d`
+        (and the combined size also fits in `L3`),
+        there appears to be a decrease in performance
+        as more threads are writing to the memory.
