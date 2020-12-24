@@ -159,3 +159,19 @@ as well as other threads that creates similar memory load.
         Note that the slow down from `4 MiB` to `12 MiB` does not change much.
         This may be evidence that whatever slow down here is within the CPU/cache
         and not with external memory (e.g. cache miss).
+
+    2. Intel Core i7-6700K
+
+        Cache sizes
+
+        |Level|      `L1d`|        `L2`|          `L3`|
+        |-----|---------- |------------|--------------|
+        | Size|32 KiB/core|256 KiB/core|8 MiB (shared)|
+
+    3. Intel Core i9-7900X
+
+        Cache sizes
+
+        |Level|      `L1d`|      `L2`|              `L3`|
+        |-----|---------- |----------|------------------|
+        | Size|32 KiB/core|1 MiB/core|13.75 MiB (shared)|
