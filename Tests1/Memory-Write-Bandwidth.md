@@ -382,3 +382,12 @@ Be careful when interpreting the output.
         (much smaller but still significant) as well.
         Since the non-temporal store shouldn't talk to the cache as much,
         maybe it's related to the core talking to different memory controllers?
+
+    Do note that even though we say we have higher bandwidth writing to some buffer sizes
+    using non-temporal store compared to normal stores,
+    this doesn't necessarily mean we always want to use this when writing to memory.
+    For example, if the result is to be read again soon (by the same or another thread)
+    non-temporal store might cause a longer latency on the load.
+    This should still be useful, though, when we write to memory
+    that is only meant to be read by another device (e.g. GPU, or the AWG PCIe card).
+    Some of these will of course be very driver dependent.
