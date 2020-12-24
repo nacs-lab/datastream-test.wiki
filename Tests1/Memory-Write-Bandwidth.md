@@ -360,3 +360,25 @@ Be careful when interpreting the output.
         The comparison to normal stores is also very similar,
         the normal loads is faster or the same for things that fits in `L3`
         but the non-temporal stores are much faster for writing to the main memory.
+
+    3. Intel Core i9-7900X
+
+        |Cache Level|Buffer Size|Bytes/ns|Bytes/cycle|Ref Bandwidth (Bytes)|
+        |-----------|-----------|--------|-----------|---------------------|
+        |      `L1d`|     16 KiB|    23.3|        5.9| 232.1/ns, 58.1/cycle|
+        |       `L2`|    256 KiB|    23.2|        6.0|  80.6/ns, 20.2/cycle|
+        |       `L3`|      3 MiB|    23.2|        6.0|  27.0/ns,  6.8/cycle|
+        |       `L3`|      9 MiB|    22.4|        5.7|  21.8/ns,  5.5/cycle|
+        |Main Memory|     16 MiB|    22.4|        5.7|  20.5/ns,  5.2/cycle|
+        |Main Memory|    256 MiB|    22.4|        5.7|  11.7/ns,  2.9/cycle|
+
+        The cache references and misses behaves still fairly similar to the previous tests,
+        though the reference count only starts to increase for the last one
+        (not for the `16 MiB` one).
+        Since the `L3` bandwith is lower for normal store, the non-temporal stores
+        already wins for medium buffer size that can still fit in `L3`.
+        Interestingly, the threshold when the normal store to `L3` experiences
+        a drop in throughput is also where the non-temporal one has a drop
+        (much smaller but still significant) as well.
+        Since the non-temporal store shouldn't talk to the cache as much,
+        maybe it's related to the core talking to different memory controllers?
