@@ -18,10 +18,15 @@ The main test program is at [`cpu-write-bandwidth.cpp`](https://github.com/nacs-
 which allows starting a single thread to do the benchmark on a particular core (usually `0`)
 as well as other threads that creates similar memory load.
 
-Note: `lscpu` since version 2.34 ([commit](https://github.com/karelzak/util-linux/commit/e5f721132ec8b8c933a396d8dcb3efcb67854f13)) reports the **total** cache size for each level and type
+---
+**NOTE**
+
+`lscpu` since version 2.34 ([commit](https://github.com/karelzak/util-linux/commit/e5f721132ec8b8c933a396d8dcb3efcb67854f13)) reports the **total** cache size for each level and type
 rather than the size for each piece. In particular, Ubuntu 18.04 is using the old version
 whereas Arch Linux is of course using the latest.
 Be careful when interpreting the output.
+
+---
 
 1. We'll first start with only a single active thread.
    This thread should be able to use the cache for the whole system almost exclusively.
