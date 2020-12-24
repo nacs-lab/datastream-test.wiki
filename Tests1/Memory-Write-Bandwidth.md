@@ -319,13 +319,13 @@ Be careful when interpreting the output.
         is purely based on the cache size.
         With non-temporal stores, the buffer does not actually stay in the cache.)
 
-        |Cache Level|Buffer Size|Bytes/ns|Bytes/cycle|
-        |-----------|-----------|--------|-----------|
-        |      `L1d`|     16 KiB|    40.0|       11.3|
-        |       `L2`|    128 KiB|    38.9|       11.0|
-        |       `L3`|      2 MiB|    38.7|       10.9|
-        |       `L3`|     12 MiB|    38.0|       10.7|
-        |Main Memory|    128 MiB|    37.2|       10.5|
+        |Cache Level|Buffer Size|Bytes/ns|Bytes/cycle|Ref Bandwidth (Bytes)|
+        |-----------|-----------|--------|-----------|---------------------|
+        |      `L1d`|     16 KiB|    40.0|       11.3| 108.8/ns, 30.5/cycle|
+        |       `L2`|    128 KiB|    38.9|       11.0|  66.5/ns, 18.6/cycle|
+        |       `L3`|      2 MiB|    38.7|       10.9|  33.9/ns,  9.5/cycle|
+        |       `L3`|     12 MiB|    38.0|       10.7|  27.8/ns,  7.8/cycle|
+        |Main Memory|    128 MiB|    37.2|       10.5|  15.3/ns,  4.3/cycle|
 
         Setting the frequency governor has virtually no effect on the bandwidth and just
         increased the cycle count.
@@ -345,13 +345,13 @@ Be careful when interpreting the output.
 
         Powersave frequency governor.
 
-        |Cache Level|Buffer Size|Bytes/ns|Bytes/cycle|
-        |-----------|-----------|--------|-----------|
-        |      `L1d`|     16 KiB|    33.2|        7.3|
-        |       `L2`|    128 KiB|    32.3|        7.0|
-        |       `L3`|      3 MiB|    32.3|        7.0|
-        |       `L3`|      6 MiB|    32.4|        7.0|
-        |Main Memory|    128 MiB|    32.8|        7.1|
+        |Cache Level|Buffer Size|Bytes/ns|Bytes/cycle|Ref Bandwidth (Bytes)|
+        |-----------|-----------|--------|-----------|---------------------|
+        |      `L1d`|     16 KiB|    33.2|        7.3| 140.9/ns, 30.6/cycle|
+        |       `L2`|    128 KiB|    32.3|        7.0|  87.3/ns, 19.0/cycle|
+        |       `L3`|      3 MiB|    32.3|        7.0|  47.8/ns, 10.4/cycle|
+        |       `L3`|      6 MiB|    32.4|        7.0|  40.8/ns,  8.9/cycle|
+        |Main Memory|    128 MiB|    32.8|        7.1|  14.7/ns,  3.2/cycle|
 
         The cache references and misses behaves very similar to the previous test
         (almost zero but does increase for big buffer size).
