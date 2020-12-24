@@ -2,11 +2,6 @@ For the AWG (and also software radio) we need to compute a lot of sine functions
 
 The pages in this wiki will describe each of the measurements done, the motivation, the hardware used and the conclusion. I am planning to write this on the go as I do each tests. All the pages related to this initial testing will be stored under `Tests1` in the git repo for the wiki.
 
-Note: `lscpu` since version 2.34 ([commit](https://github.com/karelzak/util-linux/commit/e5f721132ec8b8c933a396d8dcb3efcb67854f13)) reports the **total** cache size for each level and type
-rather than the size for each piece. In particular, Ubuntu 18.04 is using the old version
-whereas Arch Linux is of course using the latest.
-Be careful when interpreting the output.
-
 1. [Single thread performance on CPU](Single-Thread-CPU-Performance)
 
 2. [Memory write bandwidth](Memory-Write-Bandwidth)
