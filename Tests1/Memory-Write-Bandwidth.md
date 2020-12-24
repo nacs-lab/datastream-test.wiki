@@ -137,3 +137,25 @@ as well as other threads that creates similar memory load.
         When the buffer is bigger, maybe the prefetcher work is more spread out
         across caches that isn't tied to a core and the `L3` access is also slower in general
         so the effect of the slow down isn't as significant anymore.
+
+        When running under performance frequency governor,
+        which on my laptop set the frequency of the CPU to max, the test results becomes
+
+
+        |Cache Level|Buffer Size|Bytes/ns|Bytes/cycle|Bytes/Cache Ref|Cache Miss Rate|
+        |-----------|-----------|--------|-----------|---------------|---------------|
+        |      `L1d`|     16 KiB|   141.5|       30.5|               |               |
+        |       `L2`|    128 KiB|    83.2|       17.4|               |               |
+        |       `L3`|      4 MiB|    45.5|        9.4|           27.4|            0 %|
+        |       `L3`|     12 MiB|    36.4|        7.6|           28.5|            4 %|
+        |Main Memory|     64 MiB|    16.3|        3.4|           27.5|           58 %|
+
+        For all cache levels, the bytes/cycle roughly maintains the same with the bytes/ns
+        increases proportional to the frequency increase suggesting that
+        the cache frequency is increased along with the core frequency.
+        However, for the main memory, the bytes/ns increases only slighty whereas the
+        bytes/cycle significantly decreased. This suggests that the main memory bandwidth
+        is limited by the external bus frequency to the memory and not the CPU itself.
+        Note that the slow down from `4 MiB` to `12 MiB` does not change much.
+        This may be evidence that whatever slow down here is within the CPU/cache
+        and not with external memory (e.g. cache miss).
