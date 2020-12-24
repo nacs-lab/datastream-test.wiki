@@ -168,6 +168,50 @@ as well as other threads that creates similar memory load.
         |-----|---------- |------------|--------------|
         | Size|32 KiB/core|256 KiB/core|8 MiB (shared)|
 
+        When running under performance frequency governor.
+
+        |Cache Level|Buffer Size|Bytes/ns|Bytes/cycle|Bytes/Cache Ref|Cache Miss Rate|
+        |-----------|-----------|--------|-----------|---------------|---------------|
+        |      `L1d`|      8 KiB|   135.0|       29.5|               |               |
+        |      `L1d`|     16 KiB|   140.9|       30.6|               |               |
+        |      `L1d`|     32 KiB|   143.9|       31.3|               |               |
+        |       `L2`|     64 KiB|    85.5|       18.6|               |               |
+        |       `L2`|    128 KiB|    87.3|       19.0|               |               |
+        |       `L2`|    256 KiB|    64.1|       13.9|           59.3|            0 %|
+        |       `L3`|    512 KiB|    49.4|       10.8|           31.3|            0 %|
+        |       `L3`|      1 MiB|    47.9|       10.4|           29.2|            0 %|
+        |       `L3`|      2 MiB|    47.8|       10.4|           29.2|            0 %|
+        |       `L3`|      3 MiB|    47.8|       10.4|           29.2|            0 %|
+        |       `L3`|      4 MiB|    47.1|       10.3|           29.2|            0 %|
+        |       `L3`|      5 MiB|    43.8|        9.5|           29.1|            2 %|
+        |       `L3`|      6 MiB|    40.8|        8.9|           29.0|            5 %|
+        |       `L3`|      7 MiB|    37.5|        8.2|           28.8|            7 %|
+        |       `L3`|      8 MiB|    32.9|        7.2|           28.6|           12 %|
+        |Main Memory|     10 MiB|    27.6|        6.0|           28.1|           21 %|
+        |Main Memory|     12 MiB|    24.3|        5.3|           27.9|           28 %|
+        |Main Memory|     16 MiB|    20.6|        4.5|           27.7|           38 %|
+        |Main Memory|     32 MiB|    16.7|        3.6|           27.4|           53 %|
+        |Main Memory|     64 MiB|    15.3|        3.3|           27.2|           59 %|
+        |Main Memory|    128 MiB|    14.7|        3.2|           27.1|           62 %|
+
+        This shows a very similar general trend.
+        Both `L1d` and `L2` cache shows a slightly better bytes per cycle
+        and a slight increase in the performance larger size maybe
+        because the CPU isn't able to high as much loop dependency
+        and maybe also not doing as much (speculative) extra work
+        that slows things down a little? (Could also be the prefetcher or sth else of course.)
+        The maximum `L1d` store bandwidth achieved is still very closed to the `32 Bytes/cycle`.
+        The number of cache references is slightly lower,
+        maybe due to a less aggressive prefetcher.
+        It's interesting that the drop down of the `L3` performance also happens around
+        `4 MiB` to `5 MiB`.
+        Would still be interesting to figure out what causes it.
+        It might have something to do with the core geometry in which case
+        the AWG computer (i9-7900X) might have a different one and might show different results.
+
+        The bandwidth achieved for the main memory is very similar to the i9-10885H.
+        at least within 2x buffer size due to the `L3` size different.
+
     3. Intel Core i9-7900X
 
         Cache sizes
