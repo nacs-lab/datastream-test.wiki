@@ -289,6 +289,26 @@ Be careful when interpreting the output.
 2. Next we'll compare this result with non-temporal stores.
    Still only a single thread.
 
+    For normal stores, the core (at least for x86 memory model) has to communicate
+    about it with other cores via the cache and it is typically done (on intel CPU at least)
+    by loading the cache line from memory,
+    which one way or another allowing other cores to observe it,
+    before writing to the loaded cacheline.
+    This is of course a waste if we are overwriting a whole cacheline
+    and especially if no one is concurrently looking at it.
+    Because of this, x86 has a non-temporal write instruction which bypasses this
+    and directly pushes the data to the memory without loading the cacheline first.
+    Unfortunately, this instruction also flushes the cache to memory
+    so if the data can actually fit in the cache the performance will likely be lower.
+    Ideally, what we want is an instruction that give us an "empty" cacheline
+    (whatever content is fine as long as it doesn't read it from main memory)
+    for us to write to.
+    This is something that's supported on AArch64 by the `dc zva` instruction (zero cacheline).
+    Also note that on modern ARM cores, including Apples's M1,
+    due to the more relaxed memory model,
+    the CPU is able to optimize a normal store to non-temporal one when it sees fit.
+    This does not seem possible so far on x86 due to the stronger memory model.
+
     The test program is at [`cpu-nt-write-bandwidth.cpp`](https://github.com/nacs-lab/datastream-test/blob/7c474d27f60fc7930aa26a84e6beb6b99750a6b4/test/cpu/cpu-nt-write-bandwidth.cpp),
     which is exactly the same as [`cpu-write-bandwidth.cpp`](https://github.com/nacs-lab/datastream-test/blob/5e3429cc9f7f27dca85ab0710a32143f9e1189cf/test/cpu/cpu-write-bandwidth.cpp)
     apart from the use of non-temporal stores when available.
