@@ -340,3 +340,21 @@ Be careful when interpreting the output.
         They are about the same for `L3` size
         (depending on the exact size and the frequency of the CPU used)
         and the non-temporarl store is clearly faster for writing to main memory.
+
+    2. Intel Core i7-6700K
+
+        Powersave frequency governor.
+
+        |Cache Level|Buffer Size|Bytes/ns|Bytes/cycle|
+        |-----------|-----------|--------|-----------|
+        |      `L1d`|     16 KiB|    33.2|        7.3|
+        |       `L2`|    128 KiB|    32.3|        7.0|
+        |       `L3`|      3 MiB|    32.3|        7.0|
+        |       `L3`|      6 MiB|    32.4|        7.0|
+        |Main Memory|    128 MiB|    32.8|        7.1|
+
+        The cache references and misses behaves very similar to the previous test
+        (almost zero but does increase for big buffer size).
+        The comparison to normal stores is also very similar,
+        the normal loads is faster or the same for things that fits in `L3`
+        but the non-temporal stores are much faster for writing to the main memory.
