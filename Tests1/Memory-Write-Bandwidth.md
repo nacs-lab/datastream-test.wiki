@@ -275,3 +275,10 @@ as well as other threads that creates similar memory load.
         Despite the lower memory bandwidth to `L3` and main memory,
         I think we should still have enough to make the thread computate bound
         as long as we are computing more than a few sine waves on each thread.
+
+2. Next we'll compare this result with non-temporal stores.
+   Still only a single thread.
+
+    The test program is at [`cpu-nt-write-bandwidth.cpp`](https://github.com/nacs-lab/datastream-test/blob/7c474d27f60fc7930aa26a84e6beb6b99750a6b4/test/cpu/cpu-nt-write-bandwidth.cpp),
+    which is exactly the same as [`cpu-write-bandwidth.cpp`](https://github.com/nacs-lab/datastream-test/blob/5e3429cc9f7f27dca85ab0710a32143f9e1189cf/test/cpu/cpu-write-bandwidth.cpp)
+    apart from the use of non-temporal stores when available.
