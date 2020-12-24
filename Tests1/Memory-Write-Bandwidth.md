@@ -14,7 +14,7 @@ that can give even higher bandwidth than the code here by access pattern.
 However, it is most likely that we'll do enough computation on each thread
 that this should not make a big difference.
 
-The test program is at [`cpu-write-bandwidth.cpp`](https://github.com/nacs-lab/datastream-test/blob/5e3429cc9f7f27dca85ab0710a32143f9e1189cf/test/cpu/cpu-write-bandwidth.cpp),
+The main test program is at [`cpu-write-bandwidth.cpp`](https://github.com/nacs-lab/datastream-test/blob/5e3429cc9f7f27dca85ab0710a32143f9e1189cf/test/cpu/cpu-write-bandwidth.cpp),
 which allows starting a single thread to do the benchmark on a particular core (usually `0`)
 as well as other threads that creates similar memory load.
 
@@ -219,3 +219,59 @@ as well as other threads that creates similar memory load.
         |Level|      `L1d`|      `L2`|              `L3`|
         |-----|---------- |----------|------------------|
         | Size|32 KiB/core|1 MiB/core|13.75 MiB (shared)|
+
+        |Cache Level|Buffer Size|Bytes/ns|Bytes/cycle|Bytes/Cache Ref|Cache Miss Rate|
+        |-----------|-----------|--------|-----------|---------------|---------------|
+        |      `L1d`|      8 KiB|   213.1|       53.4|               |               |
+        |      `L1d`|     16 KiB|   232.1|       58.1|               |               |
+        |      `L1d`|     32 KiB|   243.2|       60.9|               |               |
+        |       `L2`|     64 KiB|    80.6|       20.2|               |               |
+        |       `L2`|    128 KiB|    80.2|       20.1|               |               |
+        |       `L2`|    256 KiB|    80.3|       20.1|               |               |
+        |       `L2`|    512 KiB|    80.4|       20.1|               |               |
+        |       `L2`|      1 MiB|    45.8|       11.5|          169.3|            0 %|
+        |       `L3`|      2 MiB|    27.2|        6.8|           64.7|            0 %|
+        |       `L3`|      3 MiB|    27.0|        6.8|           64.0|            0 %|
+        |       `L3`|      4 MiB|    27.0|        6.8|           64.0|            0 %|
+        |       `L3`|      5 MiB|    27.0|        6.8|           64.0|            0 %|
+        |       `L3`|      6 MiB|    26.6|        6.7|           64.1|            0 %|
+        |       `L3`|      7 MiB|    22.1|        5.5|           64.5|            0 %|
+        |       `L3`|      8 MiB|    21.8|        5.5|           64.5|            1 %|
+        |       `L3`|      9 MiB|    21.8|        5.5|           64.5|            1 %|
+        |       `L3`|     10 MiB|    21.8|        5.5|           64.5|            3 %|
+        |       `L3`|     11 MiB|    21.6|        5.4|           64.5|            5 %|
+        |       `L3`|     12 MiB|    21.6|        5.4|           64.5|            7 %|
+        |       `L3`|     13 MiB|    21.4|        5.4|           64.5|           10 %|
+        |Main Memory|     14 MiB|    21.3|        5.3|           64.4|           13 %|
+        |Main Memory|     15 MiB|    20.9|        5.2|           64.4|           17 %|
+        |Main Memory|     16 MiB|    20.5|        5.2|           64.4|           20 %|
+        |Main Memory|     32 MiB|    15.4|        3.9|           64.6|           59 %|
+        |Main Memory|     64 MiB|    13.0|        3.3|           64.8|           80 %|
+        |Main Memory|    128 MiB|    12.1|        3.0|           65.0|           90 %|
+        |Main Memory|    256 MiB|    11.7|        2.9|           65.0|           95 %|
+
+        So the `L1d` bandwidth is much higher thans to the wider bus from the write buffer
+        (`64 bytes`). The `L2` bandwidth is also somewhat higher (per cycle).
+        `L3` and main memory bandwidth seems to be much lower (almost 2x for `L3` per cycle).
+        The main memory bandwidth is also lower per ns but is still more than enough
+        to saturate the total bandwith if all 10 cores are in use.
+        Maybe this is just optimized for multithreaded workload without
+        giving a single core much more than what it needs in such cases.
+        We'll see when we have other threads also working...
+
+        The drop off in `L3` bandwidth is also quite interesting and sharper than before.
+        it's pretty much `6.8 bytes / cycle` for `6 MiB` and below and `5.5 bytes / cycle`
+        for `7 MiB` and above. With slightly larger (`1.375 MiB`) `L3` cache per core
+        the increase in the threshold makes sense compared to the previous tests.
+        The sharper drop and the more constant value after the drop might be architectural
+        or just due to the less workload from other processes on the computer.
+        (The previous tests are on a computer with a GUI desktop environment running.)
+
+        The cache miss rate is extremely high, almost as if the prefetcher isn't doing anything.
+        I assume this is also related to optimizing for multithread workload
+        where the cache miss from one thread can be hiden by the request from another thread
+        to keep the hardware busy enough.
+
+        Despite the lower memory bandwidth to `L3` and main memory,
+        I think we should still have enough to make the thread computate bound
+        as long as we are computing more than a few sine waves on each thread.
