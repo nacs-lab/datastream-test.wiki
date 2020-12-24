@@ -117,3 +117,6 @@ the throughput of the most expensive FMA instructions and the long dependency ch
 We can potentially break down the dependency chain by changing how the polynomial is evaluated
 but I'm happy enough for now. (If this is the only limit we hit
 we should be able to generate about `134` traps on the i9-7900X).
+
+After measuring the pure computational throughput,
+let's measure the [pure memory throughput](Memory-Write-Bandwidth).

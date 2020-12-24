@@ -1,0 +1,139 @@
+Here we will measure the memory write bandwidth we can achieve from the CPU to the memory
+and different levels of caches.
+For inter-thread/core communication, we mostly care about memory/caches that are shared
+across different cores (so `L3` and main memory on all the systems tested).
+However, testing this for other cache levels would also be useful,
+both to peak into the internal of the CPU data path,
+and for potentially adding thread local buffers
+(say, to do some computation while waiting for the output from a different thread).
+
+In this test, even though the goal is to figure out the bandwidth,
+we'll still keep the code relatively simple.
+There are potentially tricks (e.g. [this one for reading from memory](https://github.com/travisdowns/uarch-bench/wiki/How-much-bandwidth-does-the-L2-have-to-give,-anyway%3F))
+that can give even higher bandwidth than the code here by access pattern.
+However, it is most likely that we'll do enough computation on each thread
+that this should not make a big difference.
+
+The test program is at [`cpu-write-bandwidth.cpp`](https://github.com/nacs-lab/datastream-test/blob/5e3429cc9f7f27dca85ab0710a32143f9e1189cf/test/cpu/cpu-write-bandwidth.cpp),
+which allows starting a single thread to do the benchmark on a particular core (usually `0`)
+as well as other threads that creates similar memory load.
+
+1. We'll first start with only a single active thread.
+   This thread should be able to use the cache for the whole system almost exclusively.
+
+    1. Intel Core i9-10885H
+
+        Cache sizes
+
+        |Level|      `L1d`|        `L2`|           `L3`|
+        |-----|---------- |------------|---------------|
+        | Size|32 KiB/core|256 KiB/core|16 MiB (shared)|
+
+        When running under powersave frequency governor.
+
+        |Cache Level|Buffer Size|Bytes/ns|Bytes/cycle|Bytes/Cache Ref|Cache Miss Rate|
+        |-----------|-----------|--------|-----------|---------------|---------------|
+        |      `L1d`|      8 KiB|   104.0|       29.3|               |               |
+        |      `L1d`|     16 KiB|   108.8|       30.5|               |               |
+        |      `L1d`|     32 KiB|   110.4|       31.1|               |               |
+        |       `L2`|     64 KiB|    66.5|       18.6|               |               |
+        |       `L2`|    128 KiB|    66.5|       18.6|               |               |
+        |       `L3`|    512 KiB|    35.8|       10.0|           29.8|            0 %|
+        |       `L3`|      1 MiB|    34.2|        9.6|           27.6|            0 %|
+        |       `L3`|      2 MiB|    33.9|        9.5|           27.5|            0 %|
+        |       `L3`|      3 MiB|    33.7|        9.5|           27.5|            0 %|
+        |       `L3`|      4 MiB|    33.4|        9.4|           27.4|            0 %|
+        |       `L3`|      5 MiB|    32.3|        9.1|           27.4|            1 %|
+        |       `L3`|      6 MiB|    31.6|        8.9|           27.7|            1 %|
+        |       `L3`|      7 MiB|    30.2|        8.5|           28.4|            2 %|
+        |       `L3`|      8 MiB|    30.3|        8.5|           28.5|            2 %|
+        |       `L3`|     10 MiB|    29.3|        8.2|           28.6|            3 %|
+        |       `L3`|     12 MiB|    27.8|        7.8|           28.5|            6 %|
+        |       `L3`|     14 MiB|    25.9|        7.3|           28.5|           10 %|
+        |       `L3`|     16 MiB|    23.1|        6.6|           28.4|           18 %|
+        |Main Memory|     32 MiB|    18.2|        5.2|           27.9|           44 %|
+        |Main Memory|     64 MiB|    15.4|        4.3|           27.5|           60 %|
+        |Main Memory|    128 MiB|    15.3|        4.3|           27.4|           64 %|
+
+        In general, the performance decreases with the buffer size, which makes sense.
+        For `L1d` cache, the performance is higher for larger size most likely due to the
+        size of the inner loop causing some overhead.
+        The maximum `L1d` store bandwidth achieved is very closed to the `32 Bytes/cycle`
+        throughput between the store buffer and the `L1d` cache.
+        The performance is basically flat for different buffer sizes likely because
+        the loop overhead is now insignificant (compared to `L1d` case).
+        The bandwidth between the `L1d` and `L2` cache should in principle now limit
+        our throughput but maybe `L1d` isn't able to handle the communication
+        with the store buffer (CPU core) and the `L2` cache simultaneously
+        causing a drop of throughput almost in half.
+
+        For both `L1d` and `L2`, the cache references and misses count are basically zero,
+        which agrees with the document for `PERF_COUNT_HW_CACHE_REFERENCES`
+        (in `perf_event_open(2)`) that it is counting
+        the references and misses to the last level cache (LLC), i.e. `L3` cache.
+        The reference rate becomes significantly non-zero when the buffer overflows `L2` cache
+        and the bytes per reference roughly agrees with the `32` bytes wide bus
+        between the `L2` cache and the `L3` cache.
+        When the buffer has to be in the main memory, cache misses starts to happen
+        and the throughput is affected correspondingly (by roughly the cache miss rate).
+
+        It is somewhat interesting that despite all being in the `L3` cache,
+        a larger buffer can still cause slightly worse bandwith.
+        It's also unclear to me what exactly is the limiting factor for `L3` bandwidth.
+        One potential factor is that the `L3` cache isn't actually a single piece of memory
+        but has slices attached to each core.
+        Maybe a buffer big enough to not fit in the core's own slice is related to the slowdown.
+
+        Inspired by the article linked above on `L2` bandwidth,
+        I also tested with the prefetchers disabled using `wrmsr -a 0x1a4 15`.
+        The results are,
+
+        |Cache Level|Buffer Size|Bytes/ns|Bytes/cycle|Bytes/Cache Ref|Cache Miss Rate|
+        |-----------|-----------|--------|-----------|---------------|---------------|
+        |      `L1d`|      8 KiB|   104.3|       29.3|               |               |
+        |      `L1d`|     16 KiB|   109.1|       30.5|               |               |
+        |      `L1d`|     32 KiB|   111.3|       31.2|               |               |
+        |       `L2`|     64 KiB|    75.0|       21.1|               |               |
+        |       `L2`|    128 KiB|    74.8|       21.1|               |               |
+        |       `L3`|    512 KiB|    39.3|       11.0|           35.4|            0 %|
+        |       `L3`|      1 MiB|    39.0|       10.9|           33.5|            0 %|
+        |       `L3`|      2 MiB|    39.0|       10.9|           33.6|            0 %|
+        |       `L3`|      3 MiB|    38.7|       10.8|           33.5|            0 %|
+        |       `L3`|      4 MiB|    38.6|       10.8|           33.5|            0 %|
+        |       `L3`|      5 MiB|    37.7|       10.6|           33.5|            0 %|
+        |       `L3`|      6 MiB|    34.8|        9.8|           33.6|            1 %|
+        |       `L3`|      7 MiB|    29.6|        8.3|           33.5|            2 %|
+        |       `L3`|      8 MiB|    29.6|        8.3|           33.6|            2 %|
+        |       `L3`|     10 MiB|    28.9|        8.2|           33.6|            3 %|
+        |       `L3`|     12 MiB|    27.1|        7.7|           33.6|            6 %|
+        |       `L3`|     14 MiB|    24.5|        7.0|           33.6|           12 %|
+        |       `L3`|     16 MiB|    22.0|        6.2|           33.6|           19 %|
+        |Main Memory|     32 MiB|    11.5|        3.3|           32.4|           85 %|
+        |Main Memory|     64 MiB|    10.9|        3.1|           32.2|           92 %|
+        |Main Memory|    128 MiB|    10.7|        3.0|           32.2|           96 %|
+
+        For `L1d`, the frequency was a little higher
+        (probably more to do with the CPU frequency governor
+        and whether I'm blocking the fan than anything else...)
+        but the bytes/cycle remains the same.
+        There is a significant (`14 %`) increase in the `L2` throughput
+        so it appears that the prefetcher is messing with that a little bit.
+        The `L3` and main memory range is more interesting.
+        The bytes per cache reference is higher and much more consistent
+        with the expected `32` bytes / cache ref.
+        (The slightly lower cache reference count might come from `L2` cache hit?)
+        The bandwidths are plotted here.
+
+        ![Comparison of bandwidths](Tests1/write_bandwidth_single_i9-10885h.png)
+
+        The `L3` access performance is much more consistent without the prefetcher
+        until a buffer size of about `4 MiB` to `5 MiB` when performance drops significantly
+        in both cases and the prefetcher doesn't seem to have too much a effect.
+        When we exceed the size of `L3` cache the prefetcher
+        is definately helping the performance.
+        Maybe there is about `4 MiB` of `L3` cache that is actually fast to access for a core.
+        Below this threshold, the prefetcher is occupying the bandwidth of this cache
+        causing a slowdown when the core/`L2` cache try to access it.
+        When the buffer is bigger, maybe the prefetcher work is more spread out
+        across caches that isn't tied to a core and the `L3` access is also slower in general
+        so the effect of the slow down isn't as significant anymore.
