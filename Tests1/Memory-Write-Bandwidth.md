@@ -313,6 +313,8 @@ Be careful when interpreting the output.
     which is exactly the same as [`cpu-write-bandwidth.cpp`](https://github.com/nacs-lab/datastream-test/blob/5e3429cc9f7f27dca85ab0710a32143f9e1189cf/test/cpu/cpu-write-bandwidth.cpp)
     apart from the use of non-temporal stores when available.
 
+    The "Ref Bandwidth" below are the performance for normal stores as measured above.
+
     1. Intel Core i9-10885H
 
         Powersave frequency governor. (Note that the "cache level" below
