@@ -312,3 +312,31 @@ Be careful when interpreting the output.
     The test program is at [`cpu-nt-write-bandwidth.cpp`](https://github.com/nacs-lab/datastream-test/blob/7c474d27f60fc7930aa26a84e6beb6b99750a6b4/test/cpu/cpu-nt-write-bandwidth.cpp),
     which is exactly the same as [`cpu-write-bandwidth.cpp`](https://github.com/nacs-lab/datastream-test/blob/5e3429cc9f7f27dca85ab0710a32143f9e1189cf/test/cpu/cpu-write-bandwidth.cpp)
     apart from the use of non-temporal stores when available.
+
+    1. Intel Core i9-10885H
+
+        Powersave frequency governor. (Note that the "cache level" below
+        is purely based on the cache size.
+        With non-temporal stores, the buffer does not actually stay in the cache.)
+
+        |Cache Level|Buffer Size|Bytes/ns|Bytes/cycle|
+        |-----------|-----------|--------|-----------|
+        |      `L1d`|     16 KiB|    40.0|       11.3|
+        |       `L2`|    128 KiB|    38.9|       11.0|
+        |       `L3`|      2 MiB|    38.7|       10.9|
+        |       `L3`|     12 MiB|    38.0|       10.7|
+        |Main Memory|    128 MiB|    37.2|       10.5|
+
+        Setting the frequency governor has virtually no effect on the bandwidth and just
+        increased the cycle count.
+        The cache references and misses are all pretty much zero
+        though there is a very small increase in their values
+        (still less than `1 %` from expected value) for large buffer size.
+        This effect persists with the prefetcher turned off.
+
+        Compared to the normal stores, the bandwidth is pretty much constant
+        for all buffer sizes. On this machine, the normal store is faster
+        when the buffer fits in `L2`.
+        They are about the same for `L3` size
+        (depending on the exact size and the frequency of the CPU used)
+        and the non-temporarl store is clearly faster for writing to main memory.
