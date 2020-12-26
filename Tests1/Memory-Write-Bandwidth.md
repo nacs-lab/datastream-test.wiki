@@ -391,3 +391,61 @@ Be careful when interpreting the output.
     This should still be useful, though, when we write to memory
     that is only meant to be read by another device (e.g. GPU, or the AWG PCIe card).
     Some of these will of course be very driver dependent.
+
+3. Normal write bandwidth with other busy threads.
+   As mentioned above, all the threads should be writing to buffer of the same size,
+   and they should be doing that throughout the benchmark.
+
+    1. Intel Core i9-10885H
+
+        Powersave frequency governor.
+
+        For the raw data, see these CSV files for using [normal stores](https://github.com/nacs-lab/datastream-test/blob/f5dbc9c0949281b9bc0607e7705fc7ebfd87468d/data/write-bandwidth-i9-10885h.csv), with the [prefetcher disabled](https://github.com/nacs-lab/datastream-test/blob/f5dbc9c0949281b9bc0607e7705fc7ebfd87468d/data/write-bandwidth-no-prefetch-i9-10885h.csv), and with [non-temporal stores](https://github.com/nacs-lab/datastream-test/blob/f5dbc9c0949281b9bc0607e7705fc7ebfd87468d/data/write-bandwidth-nt-i9-10885h.csv).
+
+        For small buffer sizes that can fit into the cores' private cache:
+
+        ![Small buffer size result](https://github.com/nacs-lab/datastream-test/blob/f5dbc9c0949281b9bc0607e7705fc7ebfd87468d/imgs/bandwidth-i9-10885h_small.png)
+
+        We can see that adding additional threads have minimum effect on the performance.
+        The normal one does show some variation for the `L2` cache
+        and this is clearly mostly caused by prefetcher which also decreases the performance
+        for `L2` buffer size. However, even with the prefetcher disabled
+        having a buffer half the `L2` size still has slightly lower performance in some cases.
+
+        When the buffer is big enough to require shared cache (`L3`) or the main memory:
+
+        ![Big buffer size result](https://github.com/nacs-lab/datastream-test/blob/f5dbc9c0949281b9bc0607e7705fc7ebfd87468d/imgs/bandwidth-i9-10885h_big.png)
+
+        We can see that the total bandwidth to `L3` increases with each additional threads
+        but scales slightly sub-linearly and caps at about `200 GiB/s`.
+        However, with hitting the main memory, the total bandwith remains
+        at about `20 GiB/s` with little dependency on the number of threads.
+        Given that a normal store to the main memory requires loading of the cacheline
+        before writing back, this is very closed to the theoritical maximum.
+
+        With the prefetcher disabled, the performance to `L3` is slightly increased
+        for all thread count and also seems to be more consistent for different buffer sizes.
+        It significantly decreases the single thread performance to the main memory
+        as we've seen earlier but has little effect with multiple threads likely because
+        the other threads are hiding the cache miss latency.
+
+        Looking at the cache miss rate:
+
+        ![Cache miss rate](https://github.com/nacs-lab/datastream-test/blob/f5dbc9c0949281b9bc0607e7705fc7ebfd87468d/imgs/bandwidth-i9-10885h_cache_miss.png)
+
+        We see a similar trend where the prefetcher increases the cache miss rate slightly
+        when the buffer can fit in the `L3`
+        but siginificantly decreases the cache miss for main memory.
+        This is especially true with fewer threads.
+
+        Finally, we look at non-temporal stores:
+
+        ![Non-temporal store result](https://github.com/nacs-lab/datastream-test/blob/f5dbc9c0949281b9bc0607e7705fc7ebfd87468d/imgs/bandwidth-i9-10885h_nt.png)
+
+        The result is mostly flat with some small variation
+        (note that the peak in the bytes/cycle near `14 MiB` buffer size
+        is likely a core frequency downscaling and may not be significant.)
+        It is somewhat interesting that the performance achieved for `7` threads
+        is consistently worse than all other cases though the difference
+        is still only about `20 %`.
+        The achieved rate of about `37 GiB/s` is also fairly glosed to the theoretical maximum.
