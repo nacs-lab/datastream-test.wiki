@@ -417,11 +417,11 @@ Be careful when interpreting the output.
         ![Big buffer size result](https://github.com/nacs-lab/datastream-test/blob/0c697af9c8cefa823ca7b14491dddca43a71c3b1/imgs/bandwidth-i9-10885h_big.png)
 
         We can see that the total bandwidth to `L3` increases with each additional threads
-        but scales slightly sub-linearly and caps at about `200 GiB/s`.
+        but scales slightly sub-linearly and caps at about `200 GB/s`.
         However, with hitting the main memory, the total bandwith remains
-        at about `20 GiB/s` with little dependency on the number of threads.
+        at about `20 GB/s` with little dependency on the number of threads.
         Given that a normal store to the main memory requires loading of the cacheline
-        before writing back, this is very closed to the theoritical maximum.
+        before writing back, this is very closed to the theoritical maximum of `22.9 GB/s`.
 
         With the prefetcher disabled, the performance to `L3` is slightly increased
         for all thread count and also seems to be more consistent for different buffer sizes.
@@ -448,4 +448,55 @@ Be careful when interpreting the output.
         It is somewhat interesting that the performance achieved for `7` threads
         is consistently worse than all other cases though the difference
         is still only about `20 %`.
-        The achieved rate of about `37 GiB/s` is also fairly glosed to the theoretical maximum.
+        The achieved rate of about `37 GB/s` is also fairly closed to
+        the theoretical maximum of `45.8 GB/s`.
+
+    2. Intel Core i7-6700K
+
+        Powersave frequency governor.
+
+        For the raw data, see these CSV files for using [normal stores](https://github.com/nacs-lab/datastream-test/blob/495a37586ade916c5a085e9fc56710ea1c147ff0/data/write-bandwidth-i7-6700k.csv), with the [prefetcher disabled](https://github.com/nacs-lab/datastream-test/blob/495a37586ade916c5a085e9fc56710ea1c147ff0/data/write-bandwidth-no-prefetch-i7-6700k.csv), and with [non-temporal stores](https://github.com/nacs-lab/datastream-test/blob/495a37586ade916c5a085e9fc56710ea1c147ff0/data/write-bandwidth-nt-i7-6700k.csv).
+
+        For small buffer sizes that can fit into the cores' private cache:
+
+        ![Small buffer size result](https://github.com/nacs-lab/datastream-test/blob/495a37586ade916c5a085e9fc56710ea1c147ff0/imgs/bandwidth-i7-6700k_small.png)
+
+        Very similar to previous test.
+        The normal one does still shows more variation due to the prefetcher
+        though it's a bit interesting that the 2 and 3 threads version has the lowest
+        L2 throughput per thread even with prefetcher off.
+
+        When the buffer is big enough to require shared cache (`L3`) or the main memory:
+
+        ![Big buffer size result](https://github.com/nacs-lab/datastream-test/blob/495a37586ade916c5a085e9fc56710ea1c147ff0/imgs/bandwidth-i7-6700k_big.png)
+
+        There's almost no cap for the `L3` bandwidth this time
+        and the scaling to 4 threads is fairly linear.
+        Note that the first point is actually when the data can barely fit in `L2`
+        so it is much higher than all other point.
+        The maximum bandwidth achieved is very similar to what we had previously.
+        For the main memory, the total bandwith remains at about `15 GB/s`,
+        which is is very closed to the theoritical maximum of `17 GB/s`.
+
+        The prefetcher disabled still seems to decrease performance within `L3`
+        but improves it for a single thread in main memory.
+
+        Looking at the cache miss rate:
+
+        ![Cache miss rate](https://github.com/nacs-lab/datastream-test/blob/495a37586ade916c5a085e9fc56710ea1c147ff0/imgs/bandwidth-i7-6700k_cache_miss.png)
+
+        This time the prefetcher seems to decrease the cache miss rate overall.
+        (Note that this could be due to a higher reference count rather than a lower miss count.)
+
+        Finally, we look at non-temporal stores:
+
+        ![Non-temporal store result](https://github.com/nacs-lab/datastream-test/blob/495a37586ade916c5a085e9fc56710ea1c147ff0/imgs/bandwidth-i7-6700k_nt.png)
+
+        The trend is very similar (flat).
+        However, it also seems that more threads negatively affect the performance
+        especially for intermediate buffer sizes.
+        There also seems to be some frequency scaling going on as the
+        frequency for the single thread is `4.1 GHz` whereas it is `4.6 GHz`
+        for the multithread one.
+        In any case, the maximum rate achieved is about `32 GB/s`,
+        very closed to the theoretical maximum of `34.1 GB/s`.
