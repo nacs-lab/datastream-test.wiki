@@ -400,11 +400,11 @@ Be careful when interpreting the output.
 
         Powersave frequency governor.
 
-        For the raw data, see these CSV files for using [normal stores](https://github.com/nacs-lab/datastream-test/blob/f5dbc9c0949281b9bc0607e7705fc7ebfd87468d/data/write-bandwidth-i9-10885h.csv), with the [prefetcher disabled](https://github.com/nacs-lab/datastream-test/blob/f5dbc9c0949281b9bc0607e7705fc7ebfd87468d/data/write-bandwidth-no-prefetch-i9-10885h.csv), and with [non-temporal stores](https://github.com/nacs-lab/datastream-test/blob/f5dbc9c0949281b9bc0607e7705fc7ebfd87468d/data/write-bandwidth-nt-i9-10885h.csv).
+        For the raw data, see these CSV files for using [normal stores](https://github.com/nacs-lab/datastream-test/blob/0c697af9c8cefa823ca7b14491dddca43a71c3b1/data/write-bandwidth-i9-10885h.csv), with the [prefetcher disabled](https://github.com/nacs-lab/datastream-test/blob/0c697af9c8cefa823ca7b14491dddca43a71c3b1/data/write-bandwidth-no-prefetch-i9-10885h.csv), and with [non-temporal stores](https://github.com/nacs-lab/datastream-test/blob/0c697af9c8cefa823ca7b14491dddca43a71c3b1/data/write-bandwidth-nt-i9-10885h.csv).
 
         For small buffer sizes that can fit into the cores' private cache:
 
-        ![Small buffer size result](https://github.com/nacs-lab/datastream-test/blob/f5dbc9c0949281b9bc0607e7705fc7ebfd87468d/imgs/bandwidth-i9-10885h_small.png)
+        ![Small buffer size result](https://github.com/nacs-lab/datastream-test/blob/0c697af9c8cefa823ca7b14491dddca43a71c3b1/imgs/bandwidth-i9-10885h_small.png)
 
         We can see that adding additional threads have minimum effect on the performance.
         The normal one does show some variation for the `L2` cache
@@ -414,7 +414,7 @@ Be careful when interpreting the output.
 
         When the buffer is big enough to require shared cache (`L3`) or the main memory:
 
-        ![Big buffer size result](https://github.com/nacs-lab/datastream-test/blob/f5dbc9c0949281b9bc0607e7705fc7ebfd87468d/imgs/bandwidth-i9-10885h_big.png)
+        ![Big buffer size result](https://github.com/nacs-lab/datastream-test/blob/0c697af9c8cefa823ca7b14491dddca43a71c3b1/imgs/bandwidth-i9-10885h_big.png)
 
         We can see that the total bandwidth to `L3` increases with each additional threads
         but scales slightly sub-linearly and caps at about `200 GiB/s`.
@@ -431,7 +431,7 @@ Be careful when interpreting the output.
 
         Looking at the cache miss rate:
 
-        ![Cache miss rate](https://github.com/nacs-lab/datastream-test/blob/f5dbc9c0949281b9bc0607e7705fc7ebfd87468d/imgs/bandwidth-i9-10885h_cache_miss.png)
+        ![Cache miss rate](https://github.com/nacs-lab/datastream-test/blob/0c697af9c8cefa823ca7b14491dddca43a71c3b1/imgs/bandwidth-i9-10885h_cache_miss.png)
 
         We see a similar trend where the prefetcher increases the cache miss rate slightly
         when the buffer can fit in the `L3`
@@ -440,7 +440,7 @@ Be careful when interpreting the output.
 
         Finally, we look at non-temporal stores:
 
-        ![Non-temporal store result](https://github.com/nacs-lab/datastream-test/blob/f5dbc9c0949281b9bc0607e7705fc7ebfd87468d/imgs/bandwidth-i9-10885h_nt.png)
+        ![Non-temporal store result](https://github.com/nacs-lab/datastream-test/blob/0c697af9c8cefa823ca7b14491dddca43a71c3b1/imgs/bandwidth-i9-10885h_nt.png)
 
         The result is mostly flat with some small variation
         (note that the peak in the bytes/cycle near `14 MiB` buffer size
