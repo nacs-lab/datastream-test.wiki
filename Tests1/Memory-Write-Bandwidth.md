@@ -455,11 +455,11 @@ Be careful when interpreting the output.
 
         Powersave frequency governor.
 
-        For the raw data, see these CSV files for using [normal stores](https://github.com/nacs-lab/datastream-test/blob/495a37586ade916c5a085e9fc56710ea1c147ff0/data/write-bandwidth-i7-6700k.csv), with the [prefetcher disabled](https://github.com/nacs-lab/datastream-test/blob/495a37586ade916c5a085e9fc56710ea1c147ff0/data/write-bandwidth-no-prefetch-i7-6700k.csv), and with [non-temporal stores](https://github.com/nacs-lab/datastream-test/blob/495a37586ade916c5a085e9fc56710ea1c147ff0/data/write-bandwidth-nt-i7-6700k.csv).
+        For the raw data, see these CSV files for using [normal stores](https://github.com/nacs-lab/datastream-test/blob/b4d3982dbbdfbe7e787e580a1dc2bc7155cf5ce3/data/write-bandwidth-i7-6700k.csv), with the [prefetcher disabled](https://github.com/nacs-lab/datastream-test/blob/b4d3982dbbdfbe7e787e580a1dc2bc7155cf5ce3/data/write-bandwidth-no-prefetch-i7-6700k.csv), and with [non-temporal stores](https://github.com/nacs-lab/datastream-test/blob/b4d3982dbbdfbe7e787e580a1dc2bc7155cf5ce3/data/write-bandwidth-nt-i7-6700k.csv).
 
         For small buffer sizes that can fit into the cores' private cache:
 
-        ![Small buffer size result](https://github.com/nacs-lab/datastream-test/blob/495a37586ade916c5a085e9fc56710ea1c147ff0/imgs/bandwidth-i7-6700k_small.png)
+        ![Small buffer size result](https://github.com/nacs-lab/datastream-test/blob/b4d3982dbbdfbe7e787e580a1dc2bc7155cf5ce3/imgs/bandwidth-i7-6700k_small.png)
 
         Very similar to previous test.
         The normal one does still shows more variation due to the prefetcher
@@ -468,12 +468,10 @@ Be careful when interpreting the output.
 
         When the buffer is big enough to require shared cache (`L3`) or the main memory:
 
-        ![Big buffer size result](https://github.com/nacs-lab/datastream-test/blob/495a37586ade916c5a085e9fc56710ea1c147ff0/imgs/bandwidth-i7-6700k_big.png)
+        ![Big buffer size result](https://github.com/nacs-lab/datastream-test/blob/b4d3982dbbdfbe7e787e580a1dc2bc7155cf5ce3/imgs/bandwidth-i7-6700k_big.png)
 
         There's almost no cap for the `L3` bandwidth this time
         and the scaling to 4 threads is fairly linear.
-        Note that the first point is actually when the data can barely fit in `L2`
-        so it is much higher than all other point.
         The maximum bandwidth achieved is very similar to what we had previously.
         For the main memory, the total bandwith remains at about `15 GB/s`,
         which is is very closed to the theoritical maximum of `17 GB/s`.
@@ -483,14 +481,14 @@ Be careful when interpreting the output.
 
         Looking at the cache miss rate:
 
-        ![Cache miss rate](https://github.com/nacs-lab/datastream-test/blob/495a37586ade916c5a085e9fc56710ea1c147ff0/imgs/bandwidth-i7-6700k_cache_miss.png)
+        ![Cache miss rate](https://github.com/nacs-lab/datastream-test/blob/b4d3982dbbdfbe7e787e580a1dc2bc7155cf5ce3/imgs/bandwidth-i7-6700k_cache_miss.png)
 
         This time the prefetcher seems to decrease the cache miss rate overall.
         (Note that this could be due to a higher reference count rather than a lower miss count.)
 
         Finally, we look at non-temporal stores:
 
-        ![Non-temporal store result](https://github.com/nacs-lab/datastream-test/blob/495a37586ade916c5a085e9fc56710ea1c147ff0/imgs/bandwidth-i7-6700k_nt.png)
+        ![Non-temporal store result](https://github.com/nacs-lab/datastream-test/blob/b4d3982dbbdfbe7e787e580a1dc2bc7155cf5ce3/imgs/bandwidth-i7-6700k_nt.png)
 
         The trend is very similar (flat).
         However, it also seems that more threads negatively affect the performance
