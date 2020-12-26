@@ -498,3 +498,51 @@ Be careful when interpreting the output.
         for the multithread one.
         In any case, the maximum rate achieved is about `32 GB/s`,
         very closed to the theoretical maximum of `34.1 GB/s`.
+
+    3. Intel Core i9-7900X
+
+        Since the memory used in the computer is `DDR4-2133` not the maximum rate `DDR4-2666`,
+        the theoritical bandwidth should be about `68 GB/s` rather than `85 GB/s`
+        as listed on Intel ARK.
+
+        For the raw data, see these CSV files for using [normal stores](https://github.com/nacs-lab/datastream-test/blob/49aed1acc152cbe55e371ff3df0aa8b6b7a77f4a/data/write-bandwidth-i9-7900x.csv), with the [prefetcher disabled](https://github.com/nacs-lab/datastream-test/blob/49aed1acc152cbe55e371ff3df0aa8b6b7a77f4a/data/write-bandwidth-no-prefetch-i9-7900x.csv), and with [non-temporal stores](https://github.com/nacs-lab/datastream-test/blob/49aed1acc152cbe55e371ff3df0aa8b6b7a77f4a/data/write-bandwidth-nt-i9-7900x.csv).
+
+        For small buffer sizes that can fit into the cores' private cache:
+
+        ![Small buffer size result](https://github.com/nacs-lab/datastream-test/blob/49aed1acc152cbe55e371ff3df0aa8b6b7a77f4a/imgs/bandwidth-i9-7900x_small.png)
+
+        The prefetcher has almost no effect this time.
+
+        When the buffer is big enough to require shared cache (`L3`) or the main memory:
+
+        ![Big buffer size result](https://github.com/nacs-lab/datastream-test/blob/49aed1acc152cbe55e371ff3df0aa8b6b7a77f4a/imgs/bandwidth-i9-7900x_big.png)
+
+        Given the very small gap between the total `L2` (`10 MiB`) and `L3` (`13.75 MiB`) size
+        it is hard to measure `L3` bandwidth this time without a significant effect from `L2`.
+        We'll probably have to use core-to-core communication bandwidth for that.
+        This is why high thread count lines do not have points within `L3`
+        and this likely causes the maximum total `L3` bandwidth shown
+        to be lower than the real value.
+        In general, the prefetcher seems to be mostly helping here,
+        and especially for main memory of course.
+        It's also very clear that one or two cores is not enough to saturate the bandwidth
+        to any shared cache/memory and the prefetcher helps here for 3 threads and above.
+        The maximum bandwidth achieved is about `27 GB/s`, slower than the theoritical maximum
+        of `34 GB/s`.
+
+        Looking at the cache miss rate:
+
+        ![Cache miss rate](https://github.com/nacs-lab/datastream-test/blob/49aed1acc152cbe55e371ff3df0aa8b6b7a77f4a/imgs/bandwidth-i9-7900x_cache_miss.png)
+
+        The rate is pretty high with or without the prefetcher.
+
+        Finally, we look at non-temporal stores:
+
+        ![Non-temporal store result](https://github.com/nacs-lab/datastream-test/blob/49aed1acc152cbe55e371ff3df0aa8b6b7a77f4a/imgs/bandwidth-i9-7900x_nt.png)
+
+        The lines are still very flat. However, similar to normal stores,
+        at least three threads must be used
+        (in fact, three threads seems to achieve the best performance here)
+        in order to saturate the store bandwith.
+        The maximum bandwith achieved is about `60 GB/s`
+        which is slightly farther from the theoritical max of `68 GB/s` than previous ones.
