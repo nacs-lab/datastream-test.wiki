@@ -545,4 +545,24 @@ Be careful when interpreting the output.
         (in fact, three threads seems to achieve the best performance here)
         in order to saturate the store bandwith.
         The maximum bandwith achieved is about `60 GB/s`
-        which is slightly farther from the theoritical max of `68 GB/s` than previous ones.
+        which is in between the deviation from the theoritical max of `68 GB/s`
+        compared to the previous ones.
+
+    In general, the results roughly matches what I was expecting and
+    we see very similar effects on different CPUs but with different importance.
+    It's nice that the prefetcher has minimum negative effect with multiple threads
+    for `L3` cache and we can achieve about `80 %` to `95 %`
+    of the theoretical memory bandwidths in all tests.
+    It's a bit unfortunate that the server CPU (i9-7900X) isn't able to achieve
+    a higher bandwidth with a single thread and that the memory type was limiting the throughput.
+    At least this is something that we can fix by changing the memory though.
+
+    As for what tricks we can play with given the results,
+    if we are writing to the memory for some other devices to read,
+    we almost certainly want non-temporal write (assuming the driver doesn't mess us up).
+    The `L1d` and `L2` bandwidth is also so much higher that we could potentially
+    use them to store some computational results as we are waiting for input data.
+
+Next we'll add another core/thread to the picture and measure
+the core-to-core communication bandwidth using
+[a ring buffer between two threads](Ring-Buffer-Between-Two-Threads).
