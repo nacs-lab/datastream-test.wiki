@@ -188,7 +188,7 @@ This will likely change when more threads are added.
     measured for the write bandwidth to `34 B/ns` but isn't that far from the `28 B/ns`
     when writing to a larger buffer in `L3`.
     Maybe the drop in performance in both cases are due to interaction with other cores
-    or `L3` slices or memory controller.
+    or `L3` slices or memory controller or cache associativity.
 
     Next, let's check the values for some other counters.
 
@@ -199,3 +199,26 @@ This will likely change when more threads are added.
     **For `DataPipe`**
 
     ![`DataPipe`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-10885h_datapipe.png)
+
+    The solid lines in each of the plots corresponds to the number for the read/consumer thread,
+    whereas the dashed line is for the write/producer thread.
+
+    It's unsurprising that there's cache misses when the buffer size equals to/larger than `L3`.
+    However, what's interesting is that the cache miss starts as early as `1/2` `L3` size,
+    (also about the same `4` to `5 MiB` size threshold when we observed
+    an decrease in `L3` bandwidth before). The read (but not really the write) miss rate
+    also depends significantly on the block number with smaller block causing less miss.
+    This trend isn't surprising since a smaller block means that
+    it can be read by the consumer before being evicted from the cache
+    but I don't think this should happen when the whole buffer can fit in `L3`.
+    Maybe the cache miss counter also include some event when the data has to be transfered
+    from a different `L3` slice? Or maybe it's something related to
+    how cache associativity works at `L3` level.
+
+    For the R/W per block, the one for `BlockRing` is exactly `1` as expected.
+    It is higher, and more so for fewer blocks, for `DataPipe`.
+    The write count seems to be consistently higher than the read count,
+    suggesting that the producer is more likely to catch up to the consumer.
+    This is despite the higher cache miss rate for the producer which is a bit strange.
+    The trend also seems to be fairly regular, with the write one for large buffer size
+    approaches the read/normal number for half the block number (twice the block size).

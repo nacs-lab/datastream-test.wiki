@@ -93,6 +93,7 @@ Be careful when interpreting the output.
         One potential factor is that the `L3` cache isn't actually a single piece of memory
         but has slices attached to each core.
         Maybe a buffer big enough to not fit in the core's own slice is related to the slowdown.
+        Or maybe it is related to the cache associativity?
 
         Inspired by the article linked above on `L2` bandwidth,
         I also tested with the prefetchers disabled using `wrmsr -a 0x1a4 15`.
