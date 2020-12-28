@@ -120,7 +120,8 @@ This will likely change when more threads are added.
     We use two different implementations of the ring buffer.
     First is [`BlockRing`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/test/cpu/cpu-two-threads-ring-buffer.cpp#L73-L156),
     which only allows passing "blocks" of memory at ones and the ownership of each blocks
-    are recorded as a separate flag.
+    are recorded as a separate flag (aligned to `64` bytes so that each flags
+    are in a different cache line to reduce false sharing).
     Second is [`DataPipe`](https://github.com/nacs-lab/libnacs/blob/143dfed70bd170a2e23a3a3380364fc77860d4f7/lib/utils/thread.h#L104-L251),
     which allows the producer/consumer to transfer an arbitrary number of elements at a time.
     The ownership of the memory is recorded by two read/write pointers with optimization
@@ -164,8 +165,30 @@ This will likely change when more threads are added.
 
         For the raw data, see these CSV files when using `BlockRing` (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-10885h_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-10885h_blockring_write.csv)) with the corresponding no memory access test (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-10885h_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-10885h_blockring_write.csv)), and using `DataPipe` (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-10885h_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-10885h_datapipe_write.csv)) with the corresponding no memory access test (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-10885h_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-10885h_datapipe_write.csv)).
 
+    First, let's look at the performance.
 
     ![Performance](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-10885h_perf.png)
+
+    The solid lines show the time it takes (per `KiB` of data) when the data is actually
+    passed through the buffer whereas the dashed lines show the corresponding
+    condition when there's no memory access on the buffer.
+
+    Looking at the overhead for the no-memory-access data for small buffer sizes.
+    It seems that the overhead for `BlockRing` depends more strongly on the number of blocks
+    (potentially due to the larger number of flag variables)
+    whereas the overhead for `DataPipe` is fairly constant.
+    For blocks number up to about `32` the `BlockRing` seems to have a lower overhead.
+    Possibily because of/related to this, the performance for the `BlockRing` is slightly better
+    for a wider range of buffer sizes below `L3/core`
+    even though the two have roughly equal performance for `1` to `4 MiB` buffer sizes.
+    We can also see the drop in performance when the buffer gets bigger than `4 MiB`
+    before getting into the main memory as we've previously seen in the write bandwidth tests.
+
+    The maximum achieved bandwidth is about `25 B/ns` which is lower than the `34 B/ns`
+    measured for the write bandwidth to `34 B/ns` but isn't that far from the `28 B/ns`
+    when writing to a larger buffer in `L3`.
+    Maybe the drop in performance in both cases are due to interaction with other cores
+    or `L3` slices or memory controller.
 
     ![`BlockRing`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-10885h_blockring.png)
 
