@@ -356,3 +356,11 @@ This will likely change when more threads are added.
         For the raw data, see these CSV files when using `BlockRing` (for [read](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i9-7900x_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i9-7900x_blockring_write.csv)), and using `DataPipe` (for [read](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i9-7900x_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i9-7900x_datapipe_write.csv)).
 
         ![Performance](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/imgs/ring-bandwidth-cpu-i9-7900x.png)
+
+    I don't really see any obvious structure which is what we expect,
+    and the variation seems to be about `10` to `15 %` so it doesn't matter that much.
+    It does seem that writing from core with lower number to higher number somehow
+    has a slightly better bandwidth especially between the "middle" cores
+    (the upper right part in the middle is generally brighter than the lower left part)
+    though this isn't very significant for the `i9-7900X`.
+    Maybe has something to do with the ring bus.
