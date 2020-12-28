@@ -126,6 +126,12 @@ This will likely change when more threads are added.
     The ownership of the memory is recorded by two read/write pointers with optimization
     to minimize conflicting access.
 
+    In additional to the normal tests that uses the buffer to do memory transfer
+    (with the producer writes to the buffer and the consumer reads from it),
+    we also do a test at each condition without any memory read/write on the buffer.
+    This allows us to estimate the overhead due to the synchronization
+    or when the two threads fight each other.
+
     We vary the granularity of the data transfer by changing the number of blocks.
     For `BlockRing`, this is simply the number of blocks in the ring.
     For `DataPipe`, the effective block size is the maximum allowed transfer size.
