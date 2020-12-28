@@ -271,7 +271,14 @@ This will likely change when more threads are added.
 
         For the raw data, see these CSV files when using `BlockRing` (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i7-6700k_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i7-6700k_blockring_write.csv)) with the corresponding no memory access test (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i7-6700k_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i7-6700k_blockring_write.csv)), and using `DataPipe` (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i7-6700k_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i7-6700k_datapipe_write.csv)) with the corresponding no memory access test (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i7-6700k_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i7-6700k_datapipe_write.csv)).
 
+        First, the performance.
+
         ![Performance](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i7-6700k_perf.png)
+
+        The solid lines in each of the plots corresponds to the number
+        for the read/consumer thread, whereas the dashed line is for the write/producer thread.
+
+        And then the more detailed numbers.
 
         **For `BlockRing`**
 
@@ -281,11 +288,26 @@ This will likely change when more threads are added.
 
         ![`DataPipe`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i7-6700k_datapipe.png)
 
+        The solid lines in each of the plots corresponds to the number
+        for the read/consumer thread, whereas the dashed line is for the write/producer thread.
+
+        Overall very similar just faster.
+        The average sync per stall is lower.
+        The R/W per block for `DataPipe` seems cleaner and shows the switch over
+        for large buffer sizes more clearly (still not exactly sure why...)
+
     3. Intel Core i9-7900X
 
         For the raw data, see these CSV files when using `BlockRing` (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-7900x_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-7900x_blockring_write.csv)) with the corresponding no memory access test (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-7900x_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-7900x_blockring_write.csv)), and using `DataPipe` (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-7900x_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-7900x_datapipe_write.csv)) with the corresponding no memory access test (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-7900x_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-7900x_datapipe_write.csv)).
 
+        First, the performance.
+
         ![Performance](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-7900x_perf.png)
+
+        The solid lines in each of the plots corresponds to the number
+        for the read/consumer thread, whereas the dashed line is for the write/producer thread.
+
+        And then the more detailed numbers.
 
         **For `BlockRing`**
 
@@ -294,3 +316,20 @@ This will likely change when more threads are added.
         **For `DataPipe`**
 
         ![`DataPipe`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-7900x_datapipe.png)
+
+        The solid lines in each of the plots corresponds to the number
+        for the read/consumer thread, whereas the dashed line is for the write/producer thread.
+
+        There are some differences this time.
+        We did not measure to large enough buffer size for the producer
+        to catch up to the consumer again this time.
+        The pipe stalls for producer also ended at much lower buffer sizes
+        but seems to go back up for a little bit for `4` to `16` blocks.
+
+    In general, using a buffer size that's about or slightly lower than `L3/core`,
+    it seems that the `BlockRing` gives slightly more consistent performance.
+    A block count of about `16` also seems to be the about the best tradeoff.
+    Another slight advantage when using the `BlockRing` is that this way of managing the buffer
+    is more likely what we need to do for the GPU since we have much less flexibility
+    when scheduling a job there. Using it on the CPU would make the two more consistent
+    though there may not be too much code sharing.
