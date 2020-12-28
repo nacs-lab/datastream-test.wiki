@@ -93,3 +93,61 @@ More concretely, here is a list of issues/options to investigate.
 Note that we'll only test two threads here so the communication channel between them can
 use the full memory bandwidth available to a core.
 This will likely change when more threads are added.
+
+1. First, we'll test the case where there's no computation on either
+   the consumer or the producer thread. This should tell us the maximum
+   memory bandwidth available to us. We'll also test the case
+   where no actual memory is access (i.e. simply passing the synchronization counter
+   back and forth) to see what's the maximum stress we can put on the synchronization itself.
+
+    For the backoff strategy, we use a loop of `pause` instructions on x86.
+    As we'll see in the tests below, for most reasonable buffer size,
+    the synchrnoization isn't the most time consuming part so we saw minimum differences
+    between backoff strategies. We currently use a start point of `8` pauses
+    with each iteration increases the count by `1/4`.
+
+    I tested `clwb`, `clflush` and `clflushopt` on the machines that support them.
+    All seems to yield much worse performance and much higher cache misses than without.
+    I guess we'll basically have to wait for `cldemote` to have any useful cache hint
+    on the producer thread.
+
+    All the tests run with the producer thread pinned to core 0
+    and the consumer thread pinned to core 1.
+    I think this does not matter on current Intel CPUs since the core to core delays
+    are fairly constant. AMD (and likely ARM) CPUs may have clusters within the package/die
+    and one may need to be more careful when connecting threads together.
+
+    We use two different implementations of the ring buffer.
+    First is [`BlockRing`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/test/cpu/cpu-two-threads-ring-buffer.cpp#L73-L156),
+    which only allows passing "blocks" of memory at ones and the ownership of each blocks
+    are recorded as a separate flag.
+    Second is [`DataPipe`](https://github.com/nacs-lab/libnacs/blob/143dfed70bd170a2e23a3a3380364fc77860d4f7/lib/utils/thread.h#L104-L251),
+    which allows the producer/consumer to transfer an arbitrary number of elements at a time.
+    The ownership of the memory is recorded by two read/write pointers with optimization
+    to minimize conflicting access.
+
+    We vary the granularity of the data transfer by changing the number of blocks.
+    For `BlockRing`, this is simply the number of blocks in the ring.
+    For `DataPipe`, the effective block size is the maximum allowed transfer size.
+    Because of this, the `BlockRing` transfer will have exactly one transfer per block
+    (shown as R/W per Block in plots below) whereas this will be
+    equal or greater than one for the `DataPipe` implementation.
+    Other terminology we'll use in the data below included,
+
+    * Pipe Stall
+
+        When an read/write attempt does not immediately returns enough memory.
+
+    * Sync
+
+        Attempts made during pipe stall (including the first one) to obtain new memory
+        from the other thread.
+        (It is so named since for `DataPipe` each additional attempt
+        will cause the thread to sync its copy of the read/write pointers
+        by reading from the shared one.)
+        Each sync will trigger a increase in the backoff
+        (by the factor of `1.25` mentioned above).
+
+    We also vary the total buffer sizes.
+    Note that since we would like to make use of all cores,
+    it is the buffer sizes that are below `L3/core` that's the most interesting to us.
