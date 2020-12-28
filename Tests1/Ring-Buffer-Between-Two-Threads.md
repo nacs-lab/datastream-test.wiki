@@ -159,3 +159,14 @@ This will likely change when more threads are added.
     it is the buffer sizes that are below `L3/core` that's the most interesting to us.
 
     The code for the test is in [`cpu-two-threads-ring-buffer.cpp`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/test/cpu/cpu-two-threads-ring-buffer.cpp).
+
+    1. Intel Core i9-10885H
+
+        For the raw data, see these CSV files when using `BlockRing` (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-10885h_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-10885h_blockring_write.csv)) with the corresponding no memory access test (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-10885h_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-10885h_blockring_write.csv)), and using `DataPipe` (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-10885h_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-10885h_datapipe_write.csv)) with the corresponding no memory access test (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-10885h_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-10885h_datapipe_write.csv)).
+
+
+    ![Performance](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-10885h_perf.png)
+
+    ![`BlockRing`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-10885h_blockring.png)
+
+    ![`DataPipe`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-10885h_datapipe.png)
