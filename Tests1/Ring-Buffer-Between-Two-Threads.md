@@ -263,3 +263,31 @@ This will likely change when more threads are added.
         This could be related to other things on the machine, or the initial part
         so I'll not pay too much attention on it as long as
         it doesn't affect the performance too much.
+
+    2. Intel Core i7-6700K
+
+        For the raw data, see these CSV files when using `BlockRing` (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i7-6700k_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i7-6700k_blockring_write.csv)) with the corresponding no memory access test (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i7-6700k_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i7-6700k_blockring_write.csv)), and using `DataPipe` (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i7-6700k_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i7-6700k_datapipe_write.csv)) with the corresponding no memory access test (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i7-6700k_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i7-6700k_datapipe_write.csv)).
+
+        ![Performance](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i7-6700k_perf.png)
+
+        **For `BlockRing`**
+
+        ![`BlockRing`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i7-6700k_blockring.png)
+
+        **For `DataPipe`**
+
+        ![`DataPipe`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i7-6700k_datapipe.png)
+
+    3. Intel Core i9-7900X
+
+        For the raw data, see these CSV files when using `BlockRing` (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-7900x_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-7900x_blockring_write.csv)) with the corresponding no memory access test (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-7900x_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-7900x_blockring_write.csv)), and using `DataPipe` (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-7900x_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-7900x_datapipe_write.csv)) with the corresponding no memory access test (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-7900x_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-7900x_datapipe_write.csv)).
+
+        ![Performance](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-7900x_perf.png)
+
+        **For `BlockRing`**
+
+        ![`BlockRing`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-7900x_blockring.png)
+
+        **For `DataPipe`**
+
+        ![`DataPipe`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-7900x_datapipe.png)
