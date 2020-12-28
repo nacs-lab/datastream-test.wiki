@@ -333,3 +333,26 @@ This will likely change when more threads are added.
     is more likely what we need to do for the GPU since we have much less flexibility
     when scheduling a job there. Using it on the CPU would make the two more consistent
     though there may not be too much code sharing.
+
+2. Next, let's run the tests between different CPU pairs to see if there's any structure
+   in the cpu-cpu bandwidth.
+
+    For all the tests we'll use `1 MiB` buffer and `16` blocks.
+
+    1. Intel Core i9-10885H
+
+        For the raw data, see these CSV files when using `BlockRing` (for [read](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i9-10885h_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i9-10885h_blockring_write.csv)), and using `DataPipe` (for [read](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i9-10885h_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i9-10885h_datapipe_write.csv)).
+
+        ![Performance](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/imgs/ring-bandwidth-cpu-i9-10885h.png)
+
+    2. Intel Core i7-6700K
+
+        For the raw data, see these CSV files when using `BlockRing` (for [read](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i7-6700k_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i7-6700k_blockring_write.csv)), and using `DataPipe` (for [read](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i7-6700k_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i7-6700k_datapipe_write.csv)).
+
+        ![Performance](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/imgs/ring-bandwidth-cpu-i7-6700k.png)
+
+    3. Intel Core i9-7900X
+
+        For the raw data, see these CSV files when using `BlockRing` (for [read](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i9-7900x_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i9-7900x_blockring_write.csv)), and using `DataPipe` (for [read](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i9-7900x_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i9-7900x_datapipe_write.csv)).
+
+        ![Performance](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/imgs/ring-bandwidth-cpu-i9-7900x.png)
