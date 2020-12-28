@@ -225,3 +225,41 @@ This will likely change when more threads are added.
         This is despite the higher cache miss rate for the producer which is a bit strange.
         The trend also seems to be fairly regular, with the write one for large buffer size
         approaches the read/normal number for half the block number (twice the block size).
+
+        The pipe stall percentage clearly shows three different regimes.
+
+        1. When the buffer is small, the throughput is limited by the synchronization overhead.
+
+        2. When the buffer is big and there are a lot of cache misses,
+           the throughput is limited by the main memory bandwidth.
+
+        3. In between the two cases above, the throughput is limited by the `L3` bandwidth.
+           This is also the case we care about the most.
+
+        Somehow for case 1 and 2 the producer can catch up with the consumer wherease
+        for case 3 the consumer catches up with the producer most of the time.
+        Now I do understand that for intermediate size where the synchronization overhead
+        is insignificant, there is an advantage for the consumer thread
+        when it can consume "hot" data produced that is still in the cache
+        which might help it to catch up. However, I don't really see a good reason
+        for the producer to consistently catch up
+        (maybe because store doesn't have to wait for the result??) in other case,
+        i.e. why would the synchronization and cache miss overhead
+        hits the consumer thread harder than the producer thread.
+
+        Comparing the two implementation regarding the stall percentage.
+        The `DataPipe` appears to have a lower stall percentage for case 3.
+        However, since it issues more read/write, the total number of stalls
+        is actually about the same.
+        On the other hand, the write stall seems to be much higher for `DataPipe`
+        in this region whereas it's almost zero for `BlockRing`.
+        It also seems that for `8` to `64` blocks, there is a fairly wide
+        range of buffer sizes for `BlockRing` where there is almost no stalls at all.
+
+        Finally, we can look at the sync per stalls.
+        There's a fairly strong anty correlation between the sync per stall and the stall count
+        so it's likely that most of the stalls actually have a fairly small number of sync
+        but there are a few outliers that hangs for a long time.
+        This could be related to other things on the machine, or the initial part
+        so I'll not pay too much attention on it as long as
+        it doesn't affect the performance too much.
