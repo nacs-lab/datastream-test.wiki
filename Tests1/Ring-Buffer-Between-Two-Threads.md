@@ -151,3 +151,5 @@ This will likely change when more threads are added.
     We also vary the total buffer sizes.
     Note that since we would like to make use of all cores,
     it is the buffer sizes that are below `L3/core` that's the most interesting to us.
+
+    The code for the test is in [`cpu-two-threads-ring-buffer.cpp`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/test/cpu/cpu-two-threads-ring-buffer.cpp).
