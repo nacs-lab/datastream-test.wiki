@@ -190,6 +190,12 @@ This will likely change when more threads are added.
     Maybe the drop in performance in both cases are due to interaction with other cores
     or `L3` slices or memory controller.
 
+    Next, let's check the values for some other counters.
+
+    **For `BlockRing`**
+
     ![`BlockRing`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-10885h_blockring.png)
+
+    **For `DataPipe`**
 
     ![`DataPipe`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-10885h_datapipe.png)
