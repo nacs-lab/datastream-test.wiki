@@ -165,60 +165,63 @@ This will likely change when more threads are added.
 
         For the raw data, see these CSV files when using `BlockRing` (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-10885h_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-10885h_blockring_write.csv)) with the corresponding no memory access test (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-10885h_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-10885h_blockring_write.csv)), and using `DataPipe` (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-10885h_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-i9-10885h_datapipe_write.csv)) with the corresponding no memory access test (for [read](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-10885h_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/data/ring-bandwidth-empty-i9-10885h_datapipe_write.csv)).
 
-    First, let's look at the performance.
+        First, let's look at the performance.
 
-    ![Performance](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-10885h_perf.png)
+        ![Performance](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-10885h_perf.png)
 
-    The solid lines show the time it takes (per `KiB` of data) when the data is actually
-    passed through the buffer whereas the dashed lines show the corresponding
-    condition when there's no memory access on the buffer.
+        The solid lines show the time it takes (per `KiB` of data) when the data is actually
+        passed through the buffer whereas the dashed lines show the corresponding
+        condition when there's no memory access on the buffer.
 
-    Looking at the overhead for the no-memory-access data for small buffer sizes.
-    It seems that the overhead for `BlockRing` depends more strongly on the number of blocks
-    (potentially due to the larger number of flag variables)
-    whereas the overhead for `DataPipe` is fairly constant.
-    For blocks number up to about `32` the `BlockRing` seems to have a lower overhead.
-    Possibily because of/related to this, the performance for the `BlockRing` is slightly better
-    for a wider range of buffer sizes below `L3/core`
-    even though the two have roughly equal performance for `1` to `4 MiB` buffer sizes.
-    We can also see the drop in performance when the buffer gets bigger than `4 MiB`
-    before getting into the main memory as we've previously seen in the write bandwidth tests.
+        Looking at the overhead for the no-memory-access data for small buffer sizes.
+        It seems that the overhead for `BlockRing` depends more strongly on the number of blocks
+        (potentially due to the larger number of flag variables)
+        whereas the overhead for `DataPipe` is fairly constant.
+        For blocks number up to about `32` the `BlockRing` seems to have a lower overhead.
+        Possibily because of/related to this,
+        the performance for the `BlockRing` is slightly better
+        for a wider range of buffer sizes below `L3/core`
+        even though the two have roughly equal performance for `1` to `4 MiB` buffer sizes.
+        We can also see the drop in performance when the buffer gets bigger than `4 MiB`
+        before getting into the main memory
+        as we've previously seen in the write bandwidth tests.
 
-    The maximum achieved bandwidth is about `25 B/ns` which is lower than the `34 B/ns`
-    measured for the write bandwidth to `34 B/ns` but isn't that far from the `28 B/ns`
-    when writing to a larger buffer in `L3`.
-    Maybe the drop in performance in both cases are due to interaction with other cores
-    or `L3` slices or memory controller or cache associativity.
+        The maximum achieved bandwidth is about `25 B/ns` which is lower than the `34 B/ns`
+        measured for the write bandwidth to `34 B/ns` but isn't that far from the `28 B/ns`
+        when writing to a larger buffer in `L3`.
+        Maybe the drop in performance in both cases are due to interaction with other cores
+        or `L3` slices or memory controller or cache associativity.
 
-    Next, let's check the values for some other counters.
+        Next, let's check the values for some other counters.
 
-    **For `BlockRing`**
+        **For `BlockRing`**
 
-    ![`BlockRing`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-10885h_blockring.png)
+        ![`BlockRing`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-10885h_blockring.png)
 
-    **For `DataPipe`**
+        **For `DataPipe`**
 
-    ![`DataPipe`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-10885h_datapipe.png)
+        ![`DataPipe`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-10885h_datapipe.png)
 
-    The solid lines in each of the plots corresponds to the number for the read/consumer thread,
-    whereas the dashed line is for the write/producer thread.
+        The solid lines in each of the plots corresponds to the number
+        for the read/consumer thread, whereas the dashed line is for the write/producer thread.
 
-    It's unsurprising that there's cache misses when the buffer size equals to/larger than `L3`.
-    However, what's interesting is that the cache miss starts as early as `1/2` `L3` size,
-    (also about the same `4` to `5 MiB` size threshold when we observed
-    an decrease in `L3` bandwidth before). The read (but not really the write) miss rate
-    also depends significantly on the block number with smaller block causing less miss.
-    This trend isn't surprising since a smaller block means that
-    it can be read by the consumer before being evicted from the cache
-    but I don't think this should happen when the whole buffer can fit in `L3`.
-    Maybe the cache miss counter also include some event when the data has to be transfered
-    from a different `L3` slice? Or maybe it's something related to
-    how cache associativity works at `L3` level.
+        It's unsurprising that there's cache misses
+        when the buffer size equals to/larger than `L3`.
+        However, what's interesting is that the cache miss starts as early as `1/2` `L3` size,
+        (also about the same `4` to `5 MiB` size threshold when we observed
+        an decrease in `L3` bandwidth before). The read (but not really the write) miss rate
+        also depends significantly on the block number with smaller block causing less miss.
+        This trend isn't surprising since a smaller block means that
+        it can be read by the consumer before being evicted from the cache
+        but I don't think this should happen when the whole buffer can fit in `L3`.
+        Maybe the cache miss counter also include some event when the data has to be transfered
+        from a different `L3` slice? Or maybe it's something related to
+        how cache associativity works at `L3` level.
 
-    For the R/W per block, the one for `BlockRing` is exactly `1` as expected.
-    It is higher, and more so for fewer blocks, for `DataPipe`.
-    The write count seems to be consistently higher than the read count,
-    suggesting that the producer is more likely to catch up to the consumer.
-    This is despite the higher cache miss rate for the producer which is a bit strange.
-    The trend also seems to be fairly regular, with the write one for large buffer size
-    approaches the read/normal number for half the block number (twice the block size).
+        For the R/W per block, the one for `BlockRing` is exactly `1` as expected.
+        It is higher, and more so for fewer blocks, for `DataPipe`.
+        The write count seems to be consistently higher than the read count,
+        suggesting that the producer is more likely to catch up to the consumer.
+        This is despite the higher cache miss rate for the producer which is a bit strange.
+        The trend also seems to be fairly regular, with the write one for large buffer size
+        approaches the read/normal number for half the block number (twice the block size).
