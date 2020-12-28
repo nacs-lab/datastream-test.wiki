@@ -135,10 +135,13 @@ This will likely change when more threads are added.
 
     We vary the granularity of the data transfer by changing the number of blocks.
     For `BlockRing`, this is simply the number of blocks in the ring.
-    For `DataPipe`, the effective block size is the maximum allowed transfer size.
+    For `DataPipe`, the effective block size is the maximum allowed transfer size,
+    and due to an implementation detail,
+    the producer must remain at least one element behind the consumer.
     Because of this, the `BlockRing` transfer will have exactly one transfer per block
     (shown as R/W per Block in plots below) whereas this will be
-    equal or greater than one for the `DataPipe` implementation.
+    equal or greater than one for the `DataPipe` implementation,
+    which mostly happens when the producer catches up to the consumer.
     Other terminology we'll use in the data below included,
 
     * Pipe Stall
