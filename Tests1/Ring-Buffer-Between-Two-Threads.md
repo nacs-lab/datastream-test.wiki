@@ -401,6 +401,19 @@ This will likely change when more threads are added.
 
     The code for the test is in [`cpu-two-threads-ring-buffer-compute.cpp`](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/test/cpu/cpu-two-threads-ring-buffer-compute.cpp).
 
+    For the plots below, the performance/throughput plots (left) uses solid lines for
+    no local buffer and dashed lines for `32 KiB` of local buffer.
+    The pipe stall plots (right) uses solid lines for read with no local buffer,
+    dotted lines for write with no local buffer,
+    dashed lines for read with `32 KiB` of local buffer,
+    and dashed dotted line for write with `32 KiB` of local buffer.
+    The colors are the same as what used above.
+
+    The red dotted horizontal line marked the performance calculated from
+    the [pure computation test](Single-Thread-CPU-Performance).
+    Note that due to a frequency change on i7-6700K the performance number for the red line
+    there is scaled accordingly.
+
     1. Intel Core i9-10885H
 
         CPU frequency governor: powersave
