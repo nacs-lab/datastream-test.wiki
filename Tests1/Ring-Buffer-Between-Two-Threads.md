@@ -339,6 +339,9 @@ This will likely change when more threads are added.
 
     For all the tests we'll use `1 MiB` buffer and `16` blocks.
 
+    The code for the test is the same file as above but updated to allow changing the core
+    we pin the thread to. [`cpu-two-threads-ring-buffer.cpp`](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/test/cpu/cpu-two-threads-ring-buffer.cpp).
+
     1. Intel Core i9-10885H
 
         For the raw data, see these CSV files when using `BlockRing` (for [read](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i9-10885h_blockring_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i9-10885h_blockring_write.csv)), and using `DataPipe` (for [read](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i9-10885h_datapipe_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/cb481026955e5e39cb7bb8272e6ea7676d36f604/data/ring-bandwidth-cpu-i9-10885h_datapipe_write.csv)).
