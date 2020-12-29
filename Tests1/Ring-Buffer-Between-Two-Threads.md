@@ -364,3 +364,32 @@ This will likely change when more threads are added.
     (the upper right part in the middle is generally brighter than the lower left part)
     though this isn't very significant for the `i9-7900X`.
     Maybe has something to do with the ring bus.
+
+3. Finally, let's add computation to the test.
+
+    The producer thread will compute the sum of a number of sine functions (channels)
+    (`amp * sin(freq * t)`, same as the one used in
+    [single thread performance](Single-Thread-CPU-Performance) test).
+    The consumer thread will read from the ring buffer and compute the sum of it
+    with a potentially different number of sine functions.
+    We will record the performance as the time it takes to compute each sine functions
+    on the threads with more channels.
+
+    We'll test using buffer size around and below `L3/core`
+    and we'll use only the `BlockRing` implementation since it gives more consistent result
+    in this range.
+
+    Optionally, each thread may have a local buffer for the sums of sine functions.
+    When this is enabled, instead of using `pause` for back off,
+    the thread will first fill this local buffer with computational results
+    which will be used later to write to or add with the ring buffer
+    to produce the final results.
+    For simplicity, we fixed the local buffer size to be `32 KiB`
+    and the thread will check for ring buffer availability once
+    after filling the first `16 KiB` of it.
+
+    This test should be very closed to what we'll actually do to generate the data.
+    The real one will need more logic on each threads to generate the parameters
+    and to accumulate the time/phase.
+    There'll also be more threads and at least some threads will need to consume
+    and produce and the same time and potentially consume from more than one other threads.
