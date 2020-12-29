@@ -417,6 +417,8 @@ This will likely change when more threads are added.
 
         CPU frequency governor: powersave, however, the frequency appears to be `4.6 GHz`
         rather than the `4.11 GHz` observed in [the previous test](Single-Thread-CPU-Performance).
+        The performance limit below has been scaled accordingly though
+        it still seems to be off a little...
 
         For the raw data, see these CSV files for [read](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/data/ring-bandwidth-compute-i7-6700k_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/data/ring-bandwidth-compute-i7-6700k_write.csv).
 
