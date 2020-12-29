@@ -396,3 +396,7 @@ This will likely change when more threads are added.
     and to accumulate the time/phase.
     There'll also be more threads and at least some threads will need to consume
     and produce and the same time and potentially consume from more than one other threads.
+
+    We run all the tests by writing from core 0 to core 1.
+
+    The code for the test is in [`cpu-two-threads-ring-buffer-compute.cpp`](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/test/cpu/cpu-two-threads-ring-buffer-compute.cpp).
