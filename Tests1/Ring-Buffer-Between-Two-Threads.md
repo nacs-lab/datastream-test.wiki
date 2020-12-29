@@ -420,9 +420,15 @@ This will likely change when more threads are added.
 
         For the raw data, see these CSV files for [read](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/data/ring-bandwidth-compute-i9-10885h_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/data/ring-bandwidth-compute-i9-10885h_write.csv).
 
+        With equal amount of computation on the producer and consumer.
+
         ![Balanced](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i9-10885h_r2w2.png)
 
+        With 3 times more computation on the producer than the consumer.
+
         ![Write Limited](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i9-10885h_r1w3.png)
+
+        With 3 times less computation on the producer than the consumer.
 
         ![Read Limited](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i9-10885h_r3w1.png)
 
@@ -435,9 +441,18 @@ This will likely change when more threads are added.
 
         For the raw data, see these CSV files for [read](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/data/ring-bandwidth-compute-i7-6700k_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/data/ring-bandwidth-compute-i7-6700k_write.csv).
 
+        With equal amount of computation on the producer and consumer.
+
         ![Balanced](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i7-6700k_r2w2.png)
 
+        (Note that the drop in the performance for 8 channels
+        does not seem to be caused by the CPU frequency change.)
+
+        With 3 times more computation on the producer than the consumer.
+
         ![Write Limited](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i7-6700k_r1w3.png)
+
+        With 3 times less computation on the producer than the consumer.
 
         ![Read Limited](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i7-6700k_r3w1.png)
 
@@ -445,8 +460,14 @@ This will likely change when more threads are added.
 
         For the raw data, see these CSV files for [read](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/data/ring-bandwidth-compute-i9-7900x_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/data/ring-bandwidth-compute-i9-7900x_write.csv)).
 
+        With equal amount of computation on the producer and consumer.
+
         ![Balanced](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i9-7900x_r2w2.png)
 
+        With 3 times more computation on the producer than the consumer.
+
         ![Write Limited](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i9-7900x_r1w3.png)
+
+        With 3 times less computation on the producer than the consumer.
 
         ![Read Limited](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i9-7900x_r3w1.png)
