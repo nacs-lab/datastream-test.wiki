@@ -400,3 +400,38 @@ This will likely change when more threads are added.
     We run all the tests by writing from core 0 to core 1.
 
     The code for the test is in [`cpu-two-threads-ring-buffer-compute.cpp`](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/test/cpu/cpu-two-threads-ring-buffer-compute.cpp).
+
+    1. Intel Core i9-10885H
+
+        CPU frequency governor: powersave
+
+        For the raw data, see these CSV files for [read](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/data/ring-bandwidth-compute-i9-10885h_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/data/ring-bandwidth-compute-i9-10885h_write.csv).
+
+        ![Balanced](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i9-10885h_r2w2.png)
+
+        ![Write Limited](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i9-10885h_r1w3.png)
+
+        ![Read Limited](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i9-10885h_r3w1.png)
+
+    2. Intel Core i7-6700K
+
+        CPU frequency governor: powersave, however, the frequency appears to be `4.6 GHz`
+        rather than the `4.11 GHz` observed in [the previous test](Single-Thread-CPU-Performance).
+
+        For the raw data, see these CSV files for [read](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/data/ring-bandwidth-compute-i7-6700k_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/data/ring-bandwidth-compute-i7-6700k_write.csv).
+
+        ![Balanced](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i7-6700k_r2w2.png)
+
+        ![Write Limited](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i7-6700k_r1w3.png)
+
+        ![Read Limited](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i7-6700k_r3w1.png)
+
+    3. Intel Core i9-7900X
+
+        For the raw data, see these CSV files for [read](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/data/ring-bandwidth-compute-i9-7900x_read.csv) and [write](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/data/ring-bandwidth-compute-i9-7900x_write.csv)).
+
+        ![Balanced](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i9-7900x_r2w2.png)
+
+        ![Write Limited](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i9-7900x_r1w3.png)
+
+        ![Read Limited](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i9-7900x_r3w1.png)
