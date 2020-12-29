@@ -471,3 +471,26 @@ This will likely change when more threads are added.
         With 3 times less computation on the producer than the consumer.
 
         ![Read Limited](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i9-7900x_r3w1.png)
+
+    There are very few thing that worth discussing for each CPU separately
+    so I'll just do a summary for all the ones together.
+    The performance for higher number of channels is much closer to the limit.
+    This is especially true for smaller (about `512 KiB`) buffers
+    maybe because of better usage of cache?
+    (Still, things have to go through `L3` so I'm not sure)
+    The assymmetric one gets closer to the limit likely because of the larger number of channels
+    on one thread.
+
+    The local buffer does seem to reduce the stall in the pipe
+    though the effect on the overall performance is minimum.
+    There doesn't seem to be too many stalls in general, which is good.
+    Maybe we'll include a small one to help with some edge cases.
+
+In general, there isn't anything too surprising
+and we are fairly close to the computational limited throughput overall,
+which is the regime we want to be in.
+Unless there's some catastrophic intereference when we add more pipes to each threads
+we should be able to sustain this performance to all cores.
+The use of complex `AVX512` instructions on all threads will of course downclock
+the CPUs on this generation, but we should still be able to generate
+more than 100 traps at `625 MS/s` on the CPU only.
