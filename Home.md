@@ -7,3 +7,5 @@ The pages in this wiki will describe each of the measurements done, the motivati
 2. [Memory write bandwidth](Memory-Write-Bandwidth)
 
 3. [Ring buffer between two threads](Ring-Buffer-Between-Two-Threads)
+
+4. [Combined test with multiple threads](Summing-Computation-From-Multiple-Threads)

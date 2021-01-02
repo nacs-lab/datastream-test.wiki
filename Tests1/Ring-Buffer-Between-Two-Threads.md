@@ -494,3 +494,6 @@ we should be able to sustain this performance to all cores.
 The use of complex `AVX512` instructions on all threads will of course downclock
 the CPUs on this generation, but we should still be able to generate
 more than 100 traps at `625 MS/s` on the CPU only.
+
+Next we'll add more threads and [test combining the computation on multiple threads
+to a single output](Summing-Computation-From-Multiple-Threads).
