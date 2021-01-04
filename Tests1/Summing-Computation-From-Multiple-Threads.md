@@ -85,3 +85,14 @@ can allow the output to continue without interruption.
     Required delay for the second test:
 
     ![Required Delay 2](https://github.com/nacs-lab/datastream-test/blob/24b83f86af2d52f4e218f50b3d224a1744e32104/imgs/multi-threads-compute-i9-7900x-2_delay.png)
+
+The effect of the local buffer is what I'd like to see from this
+but unfortunately it is a bit unclear.
+It seems that some runs has a pathological delay of hundreds of ms
+which I really doubt if it is related to the local buffer.
+If this actually happen in the real experiment,
+I don't really think it'll be caused by something we can control on the algorithm side
+so the best what we can do is probably to fail gracefully and let the main control computer
+know about it so that we can try again/continue and discard the data.
+In any case, it seems that we can generate 100 traps on the AWG computer
+using no more than `10 ms` of delay and with no local buffers.
