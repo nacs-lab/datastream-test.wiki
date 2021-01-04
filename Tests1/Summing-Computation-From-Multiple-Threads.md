@@ -7,39 +7,56 @@ to produce a single output by summing the results from all the workers.
 This is very closed to what we'll use in the real world except that
 we are not accumulating the phase or computing any ramps.
 
-Compared to the previous tests, instead of/in additional to focusing on only the throughput,
-we'll pay more attention to the timing of the output this time.
-Using a nominal output sampling rate of `625 MS/s`,
-we'll calculate a minimum throughput by measureing the longest time it takes
-to output a certain number of samples/length of output.
-Additionally, we'll also calculate the minimum delay required
-in order to achieve a certain output throughput.
-
 The results of the tests are lists of cycle counts
 (returned from `rdtsc` instruction on x86) one for each output blocks
 (`16384` samples per block).
 It is encoded as described [here](Time-Encoding-For-Combined-Multithreaded-Tests)
 and the results are also compressed using `zstd -19`.
 
+Compared to the previous tests, instead of/in addition to focusing on only the throughput,
+we'll pay more attention to the timing of the output this time.
+For all of the tests below, the first plot shows the minimum speed
+to output a given number of samples based on the longest time it takes to do so.
+The sample count is converted to a time using a nominal output sampling rate of `625 MS/s`.
+The second plot shows what the minimum delay in the output
+(i.e. how far behind we should allow the physical output to be
+compared to the sample we are calculating) we need in order to sustain a given throughput.
+The delay is converted from sample count using the same `625 MS/s` sampling rate.
+We calculate this by making sure that the physical output will never catch up to
+the computation when it is started behind the computation by the set amount
+at any point during the recording.
+The two plots shows very similar information but the second plot is slightly more relaxed.
+This is because even if the average speed over a number of samples can dip below a certain value,
+as long as these are isolated enough, the delay between the computation and the output
+can allow the output to continue without interruption.
+
 1. Intel Core i9-10885H
 
     CPU frequency governor: performance
 
-    For the raw data, see the data files under [this directory](https://github.com/nacs-lab/datastream-test/tree/21bb89e4829731c8f4d8415729ec41a86cebf911/data/multi-threads-compute/i9-10885h).
+    For the raw data, see the data files under [this directory](https://github.com/nacs-lab/datastream-test/tree/24b83f86af2d52f4e218f50b3d224a1744e32104/data/multi-threads-compute/i9-10885h).
 
-    ![Minimum Speed](https://github.com/nacs-lab/datastream-test/blob/21bb89e4829731c8f4d8415729ec41a86cebf911/imgs/multi-threads-compute-i9-10885h_minspeed.png)
+    Minimum speed:
 
-    ![Required Delay](https://github.com/nacs-lab/datastream-test/blob/21bb89e4829731c8f4d8415729ec41a86cebf911/imgs/multi-threads-compute-i9-10885h_delay.png)
+    ![Minimum Speed](https://github.com/nacs-lab/datastream-test/blob/24b83f86af2d52f4e218f50b3d224a1744e32104/imgs/multi-threads-compute-i9-10885h_minspeed.png)
+
+    Required delay:
+
+    ![Required Delay](https://github.com/nacs-lab/datastream-test/blob/24b83f86af2d52f4e218f50b3d224a1744e32104/imgs/multi-threads-compute-i9-10885h_delay.png)
 
 2. Intel Core i7-6700K
 
     CPU frequency governor: performance
 
-    For the raw data, see the data files under [this directory](https://github.com/nacs-lab/datastream-test/tree/21bb89e4829731c8f4d8415729ec41a86cebf911/data/multi-threads-compute/i7-6700k).
+    For the raw data, see the data files under [this directory](https://github.com/nacs-lab/datastream-test/tree/24b83f86af2d52f4e218f50b3d224a1744e32104/data/multi-threads-compute/i7-6700k).
 
-    ![Minimum Speed](https://github.com/nacs-lab/datastream-test/blob/21bb89e4829731c8f4d8415729ec41a86cebf911/imgs/multi-threads-compute-i7-6700k_minspeed.png)
+    Minimum speed:
 
-    ![Required Delay](https://github.com/nacs-lab/datastream-test/blob/21bb89e4829731c8f4d8415729ec41a86cebf911/imgs/multi-threads-compute-i7-6700k_delay.png)
+    ![Minimum Speed](https://github.com/nacs-lab/datastream-test/blob/24b83f86af2d52f4e218f50b3d224a1744e32104/imgs/multi-threads-compute-i7-6700k_minspeed.png)
+
+    Required delay:
+
+    ![Required Delay](https://github.com/nacs-lab/datastream-test/blob/24b83f86af2d52f4e218f50b3d224a1744e32104/imgs/multi-threads-compute-i7-6700k_delay.png)
 
 3. Intel Core i9-7900X
 
@@ -50,13 +67,21 @@ and the results are also compressed using `zstd -19`.
     and the second one is longer with more trails
     and with a new set using `32 KiB` of local buffer.
 
-    For the raw data, see the data files under [these two](https://github.com/nacs-lab/datastream-test/tree/21bb89e4829731c8f4d8415729ec41a86cebf911/data/multi-threads-compute/i9-7900x)
-    [directories](https://github.com/nacs-lab/datastream-test/tree/21bb89e4829731c8f4d8415729ec41a86cebf911/data/multi-threads-compute/i9-7900x-2).
+    For the raw data, see the data files under [these two](https://github.com/nacs-lab/datastream-test/tree/24b83f86af2d52f4e218f50b3d224a1744e32104/data/multi-threads-compute/i9-7900x)
+    [directories](https://github.com/nacs-lab/datastream-test/tree/24b83f86af2d52f4e218f50b3d224a1744e32104/data/multi-threads-compute/i9-7900x-2).
 
-    ![Minimum Speed 1](https://github.com/nacs-lab/datastream-test/blob/21bb89e4829731c8f4d8415729ec41a86cebf911/imgs/multi-threads-compute-i9-7900x_minspeed.png)
+    Minimum speed for the first test:
 
-    ![Required Delay 1](https://github.com/nacs-lab/datastream-test/blob/21bb89e4829731c8f4d8415729ec41a86cebf911/imgs/multi-threads-compute-i9-7900x_delay.png)
+    ![Minimum Speed 1](https://github.com/nacs-lab/datastream-test/blob/24b83f86af2d52f4e218f50b3d224a1744e32104/imgs/multi-threads-compute-i9-7900x_minspeed.png)
 
-    ![Minimum Speed 2](https://github.com/nacs-lab/datastream-test/blob/21bb89e4829731c8f4d8415729ec41a86cebf911/imgs/multi-threads-compute-i9-7900x-2_minspeed.png)
+    Required delay for the first test:
 
-    ![Required Delay 2](https://github.com/nacs-lab/datastream-test/blob/21bb89e4829731c8f4d8415729ec41a86cebf911/imgs/multi-threads-compute-i9-7900x-2_delay.png)
+    ![Required Delay 1](https://github.com/nacs-lab/datastream-test/blob/24b83f86af2d52f4e218f50b3d224a1744e32104/imgs/multi-threads-compute-i9-7900x_delay.png)
+
+    Minimum speed for the second test:
+
+    ![Minimum Speed 2](https://github.com/nacs-lab/datastream-test/blob/24b83f86af2d52f4e218f50b3d224a1744e32104/imgs/multi-threads-compute-i9-7900x-2_minspeed.png)
+
+    Required delay for the second test:
+
+    ![Required Delay 2](https://github.com/nacs-lab/datastream-test/blob/24b83f86af2d52f4e218f50b3d224a1744e32104/imgs/multi-threads-compute-i9-7900x-2_delay.png)
