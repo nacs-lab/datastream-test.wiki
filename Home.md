@@ -2,7 +2,7 @@ For the AWG (and also software radio) we need to compute a lot of sine functions
 
 The pages in this wiki will describe each of the measurements done, the motivation,
 the hardware used and the conclusion.
-I am planning to write this on the go as I do each tests.
+I am planning to write this on the go as I do each test.
 All the pages related to this initial testing will be stored
 under `Tests1` in the git repo for the wiki.
 

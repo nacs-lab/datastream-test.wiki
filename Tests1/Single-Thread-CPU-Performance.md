@@ -1,6 +1,6 @@
 We can measure the performance of the computation on the CPU
 in order to get a reference for what the performance should be when we have multiple threads.
-We do this in a way to make sure the CPU do all the computation
+We do this in a way to make sure the CPU does all the computation
 without actually writing the result to memory.
 The computation we do is a simple `a * sin(b * c)`.
 This is very similar to the computation for generating the sine wave but does not include
@@ -109,9 +109,9 @@ thanks to an optimization inspired by clang (i.e. using a shift to generate the 
 instead of using compare). Each new generation of \*Lake processor
 does seem to get slightly better at increasing the IPC.
 
-Based on the limitation from execution port, I believe each iteration
+Based on the limitation from execution ports, I believe each iteration
 should take at least `5.5` cycles (the `11` more expensive AVX/AVX2/AVX512 instructions
-needs to fight for the two execution ports).
+need to fight for the two execution ports).
 The difference between the observed timing and this limit is probably related to
 the throughput of the most expensive FMA instructions and the long dependency chain.
 We can potentially break down the dependency chain by changing how the polynomial is evaluated

@@ -1,6 +1,6 @@
-For generating the output, the data flow is uni-directional and converging,
+For generating the output, the data flow is unidirectional and converging,
 i.e. we are always passing data from one computation to the next without any feedback
-and each computation only have at most one consumer.
+and each computation only has at most one consumer.
 Because of this, we only need thread synchronizations between two threads at a time
 and only need to pass data from one to the next.
 
@@ -11,7 +11,7 @@ This means that,
 
 1. The threads are not spending time waiting for one another.
 
-    There should be enough buffer between each workers
+    There should be enough buffer between each worker
     so that time jitter in one worker does not directly affect another.
 
 2. The threads are not fighting with each other.
@@ -24,8 +24,8 @@ More concretely, here is a list of issues/options to investigate.
 
 1. Whether a worker is memory bound or computational bound.
 
-    Note that here, "computation" includes all the works that is not used for synchrnoizing
-    with the other thread. It might include real computation, I/O, or synchrnoization
+    Note that here, "computation" includes all the works that is not used for synchronizing
+    with the other thread. It might include real computation, I/O, or synchronization
     with a third thread.
     What matters is whether the thread is saturating the bandwidth of a memory channel.
 
@@ -51,7 +51,7 @@ More concretely, here is a list of issues/options to investigate.
     This might be the case since even with `1.25 GS/s` sampling rate
     we only need `5 GB/s` of `float32` which is within the bandwidth limit.)
 
-3. Frequency and granularity of buffer synchrnoization
+3. Frequency and granularity of buffer synchronization
 
     For a ring buffer, each side owns a section of the buffer
     and will pass it to the side when it finishes working on it
@@ -59,29 +59,29 @@ More concretely, here is a list of issues/options to investigate.
     Two related questions are how often this synchronization should be done
     and the basic unit of data to be passed at one time.
 
-    More frequent synchronization allow minimizing the wait time on the other thread
-    but also cause more slowdown on the current thread.
+    More frequent synchronization allows minimizing the wait time on the other thread
+    but also causes more slowdown on the current thread.
     Similarly, a finer granularity allows more flexible synchronization strategy
     and also more frequent synchronization.
-    OTOH, with a very course granularity, say if the whole buffer is split into
-    a few different blocks which are synchrnoized one at a time,
-    we could simplify the synchrnoization logic and potentially even using different
+    OTOH, with a very coarse granularity, say if the whole buffer is split into
+    a few different blocks which are synchronized one at a time,
+    we could simplify the synchronization logic and potentially even use different
     flags in the memory to control the ownership of the blocks to reduce contention.
 
 4. Back-off strategy
 
-    As in a spin lock, when one thread failed to acquire a new section of memory
+    As in a spin lock, when one thread fails to acquire a new section of memory
     in the ring buffer, it needs to back off from checking again
     to reduce bus contention and to allow the other thread to release the buffer.
     We may need to implement an exponential back-off strategy using `pause` on x86.
-    This may not be necessary on ARM when using `wfe` and `sev` pair.
+    This may not be necessary on ARM when using the `wfe` and `sev` pair.
 
 5. Cache hint / manipulation
 
     Before handing off memory from one thread to another,
     we in principle want to make sure that it is not in a modified state in our private cache.
     This is ideally done with a ["push for sharing" instruction](https://sites.utexas.edu/jdm4372/2019/02/18/intels-future-cldemote-instruction/)
-    which will be coming to the next generation of server CPU's from Intel
+    which will be coming to the next generation of server CPUs from Intel
     but is unfortunately not available at the moment.
     The next best option may be the `clwb` instruction which should be available on
     Skylake-X (i.e. "Skylake (server)") as well as Zen2.
@@ -97,14 +97,14 @@ This will likely change when more threads are added.
 1. First, we'll test the case where there's no computation on either
    the consumer or the producer thread. This should tell us the maximum
    memory bandwidth available to us. We'll also test the case
-   where no actual memory is access (i.e. simply passing the synchronization counter
+   where no actual memory is accessed (i.e. simply passing the synchronization counter
    back and forth) to see what's the maximum stress we can put on the synchronization itself.
 
     For the backoff strategy, we use a loop of `pause` instructions on x86.
     As we'll see in the tests below, for most reasonable buffer size,
-    the synchrnoization isn't the most time consuming part so we saw minimum differences
+    the synchronization isn't the most time consuming part so we saw minimum differences
     between backoff strategies. We currently use a start point of `8` pauses
-    with each iteration increases the count by `1/4`.
+    with each iteration increasing the count by `1/4`.
 
     I tested `clwb`, `clflush` and `clflushopt` on the machines that support them.
     All seems to yield much worse performance and much higher cache misses than without.
@@ -119,15 +119,15 @@ This will likely change when more threads are added.
 
     We use two different implementations of the ring buffer.
     First is [`BlockRing`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/test/cpu/cpu-two-threads-ring-buffer.cpp#L73-L156),
-    which only allows passing "blocks" of memory at ones and the ownership of each blocks
-    are recorded as a separate flag (aligned to `64` bytes so that each flags
-    are in a different cache line to reduce false sharing).
+    which only allows passing "blocks" of memory at ones and the ownership of each block
+    is recorded as a separate flag (aligned to `64` bytes so that each flag
+    is in a different cache line to reduce false sharing).
     Second is [`DataPipe`](https://github.com/nacs-lab/libnacs/blob/143dfed70bd170a2e23a3a3380364fc77860d4f7/lib/utils/thread.h#L104-L251),
     which allows the producer/consumer to transfer an arbitrary number of elements at a time.
     The ownership of the memory is recorded by two read/write pointers with optimization
     to minimize conflicting access.
 
-    In additional to the normal tests that uses the buffer to do memory transfer
+    In addition to the normal tests that use the buffer to do memory transfer
     (with the producer writes to the buffer and the consumer reads from it),
     we also do a test at each condition without any memory read/write on the buffer.
     This allows us to estimate the overhead due to the synchronization
@@ -146,7 +146,7 @@ This will likely change when more threads are added.
 
     * Pipe Stall
 
-        When an read/write attempt does not immediately returns enough memory.
+        When a read/write attempt does not immediately return enough memory.
 
     * Sync
 
@@ -155,7 +155,7 @@ This will likely change when more threads are added.
         (It is so named since for `DataPipe` each additional attempt
         will cause the thread to sync its copy of the read/write pointers
         by reading from the shared one.)
-        Each sync will trigger a increase in the backoff
+        Each sync will trigger an increase in the backoff
         (by the factor of `1.25` mentioned above).
 
     We also vary the total buffer sizes.
@@ -180,8 +180,8 @@ This will likely change when more threads are added.
         It seems that the overhead for `BlockRing` depends more strongly on the number of blocks
         (potentially due to the larger number of flag variables)
         whereas the overhead for `DataPipe` is fairly constant.
-        For blocks number up to about `32` the `BlockRing` seems to have a lower overhead.
-        Possibily because of/related to this,
+        For block number up to about `32`, the `BlockRing` seems to have a lower overhead.
+        Possibly because of/related to this,
         the performance for the `BlockRing` is slightly better
         for a wider range of buffer sizes below `L3/core`
         even though the two have roughly equal performance for `1` to `4 MiB` buffer sizes.
@@ -205,7 +205,7 @@ This will likely change when more threads are added.
 
         ![`DataPipe`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-10885h_datapipe.png)
 
-        The solid lines in each of the plots corresponds to the number
+        The solid lines in each of the plots correspond to the number
         for the read/consumer thread, whereas the dashed line is for the write/producer thread.
 
         It's unsurprising that there's cache misses
@@ -213,11 +213,11 @@ This will likely change when more threads are added.
         However, what's interesting is that the cache miss starts as early as `1/2` `L3` size,
         (also about the same `4` to `5 MiB` size threshold when we observed
         an decrease in `L3` bandwidth before). The read (but not really the write) miss rate
-        also depends significantly on the block number with smaller block causing less miss.
+        also depends significantly on the block number with smaller blocks causing less miss.
         This trend isn't surprising since a smaller block means that
         it can be read by the consumer before being evicted from the cache
         but I don't think this should happen when the whole buffer can fit in `L3`.
-        Maybe the cache miss counter also include some event when the data has to be transfered
+        Maybe the cache miss counter also includes some event when the data has to be transferred
         from a different `L3` slice? Or maybe it's something related to
         how cache associativity works at `L3` level.
 
@@ -239,32 +239,32 @@ This will likely change when more threads are added.
         3. In between the two cases above, the throughput is limited by the `L3` bandwidth.
            This is also the case we care about the most.
 
-        Somehow for case 1 and 2 the producer can catch up with the consumer wherease
+        Somehow for case 1 and 2 the producer can catch up with the consumer whereas
         for case 3 the consumer catches up with the producer most of the time.
         Now I do understand that for intermediate size where the synchronization overhead
         is insignificant, there is an advantage for the consumer thread
         when it can consume "hot" data produced that is still in the cache
         which might help it to catch up. However, I don't really see a good reason
-        for the producer to consistently catch up
-        (maybe because store doesn't have to wait for the result??) in other case,
+        for the producer to consistently catch up in the other case
+        (maybe because stores don't have to wait for the results??),
         i.e. why would the synchronization and cache miss overhead
-        hits the consumer thread harder than the producer thread.
+        hit the consumer thread harder than the producer thread.
 
-        Comparing the two implementation regarding the stall percentage.
+        Comparing the two implementations regarding the stall percentage.
         The `DataPipe` appears to have a lower stall percentage for case 3.
         However, since it issues more read/write, the total number of stalls
         is actually about the same.
         On the other hand, the write stall seems to be much higher for `DataPipe`
         in this region whereas it's almost zero for `BlockRing`.
         It also seems that for `8` to `64` blocks, there is a fairly wide
-        range of buffer sizes for `BlockRing` where there is almost no stalls at all.
+        range of buffer sizes for `BlockRing` where there are almost no stalls at all.
 
         Finally, we can look at the sync per stalls.
-        There's a fairly strong anty correlation between the sync per stall and the stall count
+        There's a fairly strong anti correlation between the sync per stall and the stall count
         so it's likely that most of the stalls actually have a fairly small number of sync
-        but there are a few outliers that hangs for a long time.
+        but there are a few outliers that hang for a long time.
         This could be related to other things on the machine, or the initial part
-        so I'll not pay too much attention on it as long as
+        so I'll not pay too much attention to it as long as
         it doesn't affect the performance too much.
 
     2. Intel Core i7-6700K
@@ -275,7 +275,7 @@ This will likely change when more threads are added.
 
         ![Performance](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i7-6700k_perf.png)
 
-        The solid lines in each of the plots corresponds to the number
+        The solid lines in each of the plots correspond to the number
         for the read/consumer thread, whereas the dashed line is for the write/producer thread.
 
         And then the more detailed numbers.
@@ -288,7 +288,7 @@ This will likely change when more threads are added.
 
         ![`DataPipe`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i7-6700k_datapipe.png)
 
-        The solid lines in each of the plots corresponds to the number
+        The solid lines in each of the plots correspond to the number
         for the read/consumer thread, whereas the dashed line is for the write/producer thread.
 
         Overall very similar just faster.
@@ -304,7 +304,7 @@ This will likely change when more threads are added.
 
         ![Performance](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-7900x_perf.png)
 
-        The solid lines in each of the plots corresponds to the number
+        The solid lines in each of the plots correspond to the number
         for the read/consumer thread, whereas the dashed line is for the write/producer thread.
 
         And then the more detailed numbers.
@@ -317,18 +317,18 @@ This will likely change when more threads are added.
 
         ![`DataPipe`](https://github.com/nacs-lab/datastream-test/blob/d5ed754f65ac3c93447aef2792403e8aa38f7f3d/imgs/ring-bandwidth-i9-7900x_datapipe.png)
 
-        The solid lines in each of the plots corresponds to the number
+        The solid lines in each of the plots correspond to the number
         for the read/consumer thread, whereas the dashed line is for the write/producer thread.
 
         There are some differences this time.
         We did not measure to large enough buffer size for the producer
         to catch up to the consumer again this time.
-        The pipe stalls for producer also ended at much lower buffer sizes
+        The pipe stalls for the producer also ended at much lower buffer sizes
         but seems to go back up for a little bit for `4` to `16` blocks.
 
     In general, using a buffer size that's about or slightly lower than `L3/core`,
     it seems that the `BlockRing` gives slightly more consistent performance.
-    A block count of about `16` also seems to be the about the best tradeoff.
+    A block count of about `16` also seems to be about the best tradeoff.
     Another slight advantage when using the `BlockRing` is that this way of managing the buffer
     is more likely what we need to do for the GPU since we have much less flexibility
     when scheduling a job there. Using it on the CPU would make the two more consistent
@@ -366,7 +366,7 @@ This will likely change when more threads are added.
     has a slightly better bandwidth especially between the "middle" cores
     (the upper right part in the middle is generally brighter than the lower left part)
     though this isn't very significant for the `i9-7900X`.
-    Maybe has something to do with the ring bus.
+    Maybe it has something to do with the ring bus.
 
 3. Finally, let's add computation to the test.
 
@@ -375,11 +375,11 @@ This will likely change when more threads are added.
     [single thread performance](Single-Thread-CPU-Performance) test).
     The consumer thread will read from the ring buffer and compute the sum of it
     with a potentially different number of sine functions.
-    We will record the performance as the time it takes to compute each sine functions
+    We will record the performance as the time it takes to compute each sine function
     on the threads with more channels.
 
     We'll test using buffer size around and below `L3/core`
-    and we'll use only the `BlockRing` implementation since it gives more consistent result
+    and we'll use only the `BlockRing` implementation since it gives a more consistent result
     in this range.
 
     Optionally, each thread may have a local buffer for the sums of sine functions.
@@ -392,10 +392,10 @@ This will likely change when more threads are added.
     after filling the first `16 KiB` of it.
 
     This test should be very closed to what we'll actually do to generate the data.
-    The real one will need more logic on each threads to generate the parameters
+    The real one will need more logic on each thread to generate the parameters
     and to accumulate the time/phase.
     There'll also be more threads and at least some threads will need to consume
-    and produce and the same time and potentially consume from more than one other threads.
+    and produce at the same time and potentially consume from more than one other thread.
 
     We run all the tests by writing from core 0 to core 1.
 
@@ -407,7 +407,7 @@ This will likely change when more threads are added.
     dotted lines for write with no local buffer,
     dashed lines for read with `32 KiB` of local buffer,
     and dashed dotted line for write with `32 KiB` of local buffer.
-    The colors are the same as what used above.
+    The colors are the same as what is used above.
 
     The red dotted horizontal line marked the performance calculated from
     the [pure computation test](Single-Thread-CPU-Performance).
@@ -472,13 +472,13 @@ This will likely change when more threads are added.
 
         ![Read Limited](https://github.com/nacs-lab/datastream-test/blob/3ccbcc36f5f7e0a0d74933e27e2750d757281300/imgs/ring-bandwidth-compute-i9-7900x_r3w1.png)
 
-    There are very few thing that worth discussing for each CPU separately
+    There are very few things that are worth discussing for each CPU separately
     so I'll just do a summary for all the ones together.
-    The performance for higher number of channels is much closer to the limit.
+    The performance for a higher number of channels is much closer to the limit.
     This is especially true for smaller (about `512 KiB`) buffers
     maybe because of better usage of cache?
     (Still, things have to go through `L3` so I'm not sure)
-    The assymmetric one gets closer to the limit likely because of the larger number of channels
+    The asymmetric one gets closer to the limit likely because of the larger number of channels
     on one thread.
 
     The local buffer does seem to reduce the stall in the pipe
@@ -489,7 +489,7 @@ This will likely change when more threads are added.
 In general, there isn't anything too surprising
 and we are fairly close to the computational limited throughput overall,
 which is the regime we want to be in.
-Unless there's some catastrophic intereference when we add more pipes to each threads
+Unless there's some catastrophic interference when we add more pipes to each thread
 we should be able to sustain this performance to all cores.
 The use of complex `AVX512` instructions on all threads will of course downclock
 the CPUs on this generation, but we should still be able to generate

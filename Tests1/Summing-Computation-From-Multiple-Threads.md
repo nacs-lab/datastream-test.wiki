@@ -1,14 +1,14 @@
-From the previous tests, we've seen how the memory system behavies with multiple threads
+From the previous tests, we've seen how the memory system behaves with multiple threads
 and also for passing computation results between two threads.
 Neither of these seems to put any significant limit on the performance.
 Now, the next step is to put everything together and see if the performance still holds up.
-We'll simutaniously do the computation on all the threads and also connect all of them together
+We'll simultaneously do the computation on all the threads and also connect all of them together
 to produce a single output by summing the results from all the workers.
 This is very closed to what we'll use in the real world except that
 we are not accumulating the phase or computing any ramps.
 
 The results of the tests are lists of cycle counts
-(returned from `rdtsc` instruction on x86) one for each output blocks
+(returned from `rdtsc` instruction on x86) one for each output block
 (`16384` samples per block).
 It is encoded as described [here](Time-Encoding-For-Combined-Multithreaded-Tests)
 and the results are also compressed using `zstd -19`.
@@ -25,7 +25,7 @@ The delay is converted from sample count using the same `625 MS/s` sampling rate
 We calculate this by making sure that the physical output will never catch up to
 the computation when it is started behind the computation by the set amount
 at any point during the recording.
-The two plots shows very similar information but the second plot is slightly more relaxed.
+The two plots show very similar information but the second plot is slightly more relaxed.
 This is because even if the average speed over a number of samples can dip below a certain value,
 as long as these are isolated enough, the delay between the computation and the output
 can allow the output to continue without interruption.
@@ -88,11 +88,11 @@ can allow the output to continue without interruption.
 
 The effect of the local buffer is what I'd like to see from this
 but unfortunately it is a bit unclear.
-It seems that some runs has a pathological delay of hundreds of ms
+It seems that some runs have a pathological delay of hundreds of ms
 which I really doubt if it is related to the local buffer.
-If this actually happen in the real experiment,
+If this actually happens in the real experiment,
 I don't really think it'll be caused by something we can control on the algorithm side
-so the best what we can do is probably to fail gracefully and let the main control computer
+so the best thing we can do is probably to fail gracefully and let the main control computer
 know about it so that we can try again/continue and discard the data.
 In any case, it seems that we can generate 100 traps on the AWG computer
 using no more than `10 ms` of delay and with no local buffers.

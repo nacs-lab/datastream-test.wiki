@@ -3,7 +3,7 @@ and different levels of caches.
 For inter-thread/core communication, we mostly care about memory/caches that are shared
 across different cores (so `L3` and main memory on all the systems tested).
 However, testing this for other cache levels would also be useful,
-both to peak into the internal of the CPU data path,
+both to peek into the internal of the CPU data path,
 and for potentially adding thread local buffers
 (say, to do some computation while waiting for the output from a different thread).
 
@@ -68,7 +68,7 @@ Be careful when interpreting the output.
         In general, the performance decreases with the buffer size, which makes sense.
         For `L1d` cache, the performance is higher for larger size most likely due to the
         size of the inner loop causing some overhead.
-        The maximum `L1d` store bandwidth achieved is very closed to the `32 Bytes/cycle`
+        The maximum `L1d` store bandwidth achieved is very close to the `32 Bytes/cycle`
         throughput between the store buffer and the `L1d` cache.
         The performance is basically flat for different buffer sizes likely because
         the loop overhead is now insignificant (compared to `L1d` case).
@@ -84,11 +84,11 @@ Be careful when interpreting the output.
         The reference rate becomes significantly non-zero when the buffer overflows `L2` cache
         and the bytes per reference roughly agrees with the `32` bytes wide bus
         between the `L2` cache and the `L3` cache.
-        When the buffer has to be in the main memory, cache misses starts to happen
+        When the buffer has to be in the main memory, cache misses start to happen
         and the throughput is affected correspondingly (by roughly the cache miss rate).
 
         It is somewhat interesting that despite all being in the `L3` cache,
-        a larger buffer can still cause slightly worse bandwith.
+        a larger buffer can still cause slightly worse bandwidth.
         It's also unclear to me what exactly is the limiting factor for `L3` bandwidth.
         One potential factor is that the `L3` cache isn't actually a single piece of memory
         but has slices attached to each core.
@@ -139,14 +139,14 @@ Be careful when interpreting the output.
 
         The `L3` access performance is much more consistent without the prefetcher
         until a buffer size of about `4 MiB` to `5 MiB` when performance drops significantly
-        in both cases and the prefetcher doesn't seem to have too much a effect.
+        in both cases and the prefetcher doesn't seem to have too much of an effect.
         When we exceed the size of `L3` cache the prefetcher
-        is definately helping the performance.
+        is definitely helping the performance.
         Maybe there is about `4 MiB` of `L3` cache that is actually fast to access for a core.
         Below this threshold, the prefetcher is occupying the bandwidth of this cache
-        causing a slowdown when the core/`L2` cache try to access it.
+        causing a slowdown when the core/`L2` cache tries to access it.
         When the buffer is bigger, maybe the prefetcher work is more spread out
-        across caches that isn't tied to a core and the `L3` access is also slower in general
+        across caches that aren't tied to a core and the `L3` access is also slower in general
         so the effect of the slow down isn't as significant anymore.
 
         When running under performance frequency governor,
@@ -164,8 +164,8 @@ Be careful when interpreting the output.
         For all cache levels, the bytes/cycle roughly maintains the same with the bytes/ns
         increases proportional to the frequency increase suggesting that
         the cache frequency is increased along with the core frequency.
-        However, for the main memory, the bytes/ns increases only slighty whereas the
-        bytes/cycle significantly decreased. This suggests that the main memory bandwidth
+        However, for the main memory, the bytes/ns increases only slightly whereas the
+        bytes/cycle decreases significantly. This suggests that the main memory bandwidth
         is limited by the external bus frequency to the memory and not the CPU itself.
         Note that the slow down from `4 MiB` to `12 MiB` does not change much.
         This may be evidence that whatever slow down here is within the CPU/cache
@@ -221,7 +221,7 @@ Be careful when interpreting the output.
         the AWG computer (i9-7900X) might have a different one and might show different results.
 
         The bandwidth achieved for the main memory is very similar to the i9-10885H.
-        at least within 2x buffer size due to the `L3` size different.
+        at least within 2x buffer size due to the `L3` size difference.
 
     3. Intel Core i9-7900X
 
@@ -261,17 +261,17 @@ Be careful when interpreting the output.
         |Main Memory|    128 MiB|    12.1|        3.0|           65.0|           90 %|
         |Main Memory|    256 MiB|    11.7|        2.9|           65.0|           95 %|
 
-        So the `L1d` bandwidth is much higher thans to the wider bus from the write buffer
+        So the `L1d` bandwidth is much higher thanks to the wider bus from the write buffer
         (`64 bytes`). The `L2` bandwidth is also somewhat higher (per cycle).
         `L3` and main memory bandwidth seems to be much lower (almost 2x for `L3` per cycle).
         The main memory bandwidth is also lower per ns but is still more than enough
-        to saturate the total bandwith if all 10 cores are in use.
+        to saturate the total bandwidth if all 10 cores are in use.
         Maybe this is just optimized for multithreaded workload without
         giving a single core much more than what it needs in such cases.
         We'll see when we have other threads also working...
 
         The drop off in `L3` bandwidth is also quite interesting and sharper than before.
-        it's pretty much `6.8 bytes / cycle` for `6 MiB` and below and `5.5 bytes / cycle`
+        It's pretty much `6.8 bytes / cycle` for `6 MiB` and below and `5.5 bytes / cycle`
         for `7 MiB` and above. With slightly larger (`1.375 MiB`) `L3` cache per core
         the increase in the threshold makes sense compared to the previous tests.
         The sharper drop and the more constant value after the drop might be architectural
@@ -279,12 +279,12 @@ Be careful when interpreting the output.
         (The previous tests are on a computer with a GUI desktop environment running.)
 
         The cache miss rate is extremely high, almost as if the prefetcher isn't doing anything.
-        I assume this is also related to optimizing for multithread workload
-        where the cache miss from one thread can be hiden by the request from another thread
+        I assume this is also related to optimizing for multithreaded workload
+        where the cache miss from one thread can be hidden by the request from another thread
         to keep the hardware busy enough.
 
         Despite the lower memory bandwidth to `L3` and main memory,
-        I think we should still have enough to make the thread computate bound
+        I think we should still have enough to make the thread compute bound
         as long as we are computing more than a few sine waves on each thread.
 
 2. Next we'll compare this result with non-temporal stores.
@@ -294,18 +294,18 @@ Be careful when interpreting the output.
     about it with other cores via the cache and it is typically done (on intel CPU at least)
     by loading the cache line from memory,
     which one way or another allowing other cores to observe it,
-    before writing to the loaded cacheline.
-    This is of course a waste if we are overwriting a whole cacheline
+    before writing to the loaded cache line.
+    This is of course a waste if we are overwriting a whole cache line
     and especially if no one is concurrently looking at it.
     Because of this, x86 has a non-temporal write instruction which bypasses this
-    and directly pushes the data to the memory without loading the cacheline first.
+    and directly pushes the data to the memory without loading the cache line first.
     Unfortunately, this instruction also flushes the cache to memory
     so if the data can actually fit in the cache the performance will likely be lower.
-    Ideally, what we want is an instruction that give us an "empty" cacheline
+    Ideally, what we want is an instruction that gives us an "empty" cache line
     (whatever content is fine as long as it doesn't read it from main memory)
     for us to write to.
-    This is something that's supported on AArch64 by the `dc zva` instruction (zero cacheline).
-    Also note that on modern ARM cores, including Apples's M1,
+    This is something that's supported on AArch64 by the `dc zva` instruction (zero cache line).
+    Also note that on modern ARM cores, including Apple's M1,
     due to the more relaxed memory model,
     the CPU is able to optimize a normal store to non-temporal one when it sees fit.
     This does not seem possible so far on x86 due to the stronger memory model.
@@ -314,7 +314,7 @@ Be careful when interpreting the output.
     which is exactly the same as [`cpu-write-bandwidth.cpp`](https://github.com/nacs-lab/datastream-test/blob/5e3429cc9f7f27dca85ab0710a32143f9e1189cf/test/cpu/cpu-write-bandwidth.cpp)
     apart from the use of non-temporal stores when available.
 
-    The "Ref Bandwidth" below are the performance for normal stores as measured above.
+    The "Ref Bandwidth" below is the performance for normal stores as measured above.
 
     1. Intel Core i9-10885H
 
@@ -342,7 +342,7 @@ Be careful when interpreting the output.
         when the buffer fits in `L2`.
         They are about the same for `L3` size
         (depending on the exact size and the frequency of the CPU used)
-        and the non-temporarl store is clearly faster for writing to main memory.
+        and the non-temporal store is clearly faster for writing to main memory.
 
     2. Intel Core i7-6700K
 
@@ -356,10 +356,10 @@ Be careful when interpreting the output.
         |       `L3`|      6 MiB|    32.4|        7.0|  40.8/ns,  8.9/cycle|
         |Main Memory|    128 MiB|    32.8|        7.1|  14.7/ns,  3.2/cycle|
 
-        The cache references and misses behaves very similar to the previous test
+        The cache references and misses behave very similarly to the previous test
         (almost zero but does increase for big buffer size).
         The comparison to normal stores is also very similar,
-        the normal loads is faster or the same for things that fits in `L3`
+        the normal loads are faster or the same for things that fit in `L3`
         but the non-temporal stores are much faster for writing to the main memory.
 
     3. Intel Core i9-7900X
@@ -376,8 +376,8 @@ Be careful when interpreting the output.
         The cache references and misses behaves still fairly similar to the previous tests,
         though the reference count only starts to increase for the last one
         (not for the `16 MiB` one).
-        Since the `L3` bandwith is lower for normal store, the non-temporal stores
-        already wins for medium buffer size that can still fit in `L3`.
+        Since the `L3` bandwidth is lower for normal stores, the non-temporal stores
+        already win for medium buffer size that can still fit in `L3`.
         Interestingly, the threshold when the normal store to `L3` experiences
         a drop in throughput is also where the non-temporal one has a drop
         (much smaller but still significant) as well.
@@ -385,7 +385,7 @@ Be careful when interpreting the output.
         maybe it's related to the core talking to different memory controllers?
 
     Do note that even though we say we have higher bandwidth writing to some buffer sizes
-    using non-temporal store compared to normal stores,
+    using non-temporal stores compared to normal stores,
     this doesn't necessarily mean we always want to use this when writing to memory.
     For example, if the result is to be read again soon (by the same or another thread)
     non-temporal store might cause a longer latency on the load.
@@ -394,7 +394,7 @@ Be careful when interpreting the output.
     Some of these will of course be very driver dependent.
 
 3. Normal write bandwidth with other busy threads.
-   As mentioned above, all the threads should be writing to buffer of the same size,
+   As mentioned above, all the threads should be writing to buffers of the same size,
    and they should be doing that throughout the benchmark.
 
     1. Intel Core i9-10885H
@@ -407,7 +407,7 @@ Be careful when interpreting the output.
 
         ![Small buffer size result](https://github.com/nacs-lab/datastream-test/blob/398ff3c1ced76acc093562df888646b9b5213da0/imgs/bandwidth-i9-10885h_small.png)
 
-        We can see that adding additional threads have minimum effect on the performance.
+        We can see that adding additional threads have minimal effect on the performance.
         The normal one does show some variation for the `L2` cache
         and this is clearly mostly caused by prefetcher which also decreases the performance
         for `L2` buffer size. However, even with the prefetcher disabled
@@ -417,12 +417,12 @@ Be careful when interpreting the output.
 
         ![Big buffer size result](https://github.com/nacs-lab/datastream-test/blob/398ff3c1ced76acc093562df888646b9b5213da0/imgs/bandwidth-i9-10885h_big.png)
 
-        We can see that the total bandwidth to `L3` increases with each additional threads
+        We can see that the total bandwidth to `L3` increases with each additional thread
         but scales slightly sub-linearly and caps at about `200 GB/s`.
-        However, with hitting the main memory, the total bandwith remains
+        However, with hitting the main memory, the total bandwidth remains
         at about `20 GB/s` with little dependency on the number of threads.
-        Given that a normal store to the main memory requires loading of the cacheline
-        before writing back, this is very closed to the theoritical maximum of `22.9 GB/s`.
+        Given that a normal store to the main memory requires loading of the cache line
+        before writing back, this is very close to the theoretical maximum of `22.9 GB/s`.
 
         With the prefetcher disabled, the performance to `L3` is slightly increased
         for all thread count and also seems to be more consistent for different buffer sizes.
@@ -436,7 +436,7 @@ Be careful when interpreting the output.
 
         We see a similar trend where the prefetcher increases the cache miss rate slightly
         when the buffer can fit in the `L3`
-        but siginificantly decreases the cache miss for main memory.
+        but significantly decreases the cache miss for main memory.
         This is especially true with fewer threads.
 
         Finally, we look at non-temporal stores:
@@ -462,8 +462,8 @@ Be careful when interpreting the output.
 
         ![Small buffer size result](https://github.com/nacs-lab/datastream-test/blob/398ff3c1ced76acc093562df888646b9b5213da0/imgs/bandwidth-i7-6700k_small.png)
 
-        Very similar to previous test.
-        The normal one does still shows more variation due to the prefetcher
+        Very similar to the previous test.
+        The normal one does still show more variation due to the prefetcher
         though it's a bit interesting that the 2 and 3 threads version has the lowest
         L2 throughput per thread even with prefetcher off.
 
@@ -474,8 +474,8 @@ Be careful when interpreting the output.
         There's almost no cap for the `L3` bandwidth this time
         and the scaling to 4 threads is fairly linear.
         The maximum bandwidth achieved is very similar to what we had previously.
-        For the main memory, the total bandwith remains at about `15 GB/s`,
-        which is is very closed to the theoritical maximum of `17 GB/s`.
+        For the main memory, the total bandwidth remains at about `15 GB/s`,
+        which is very close to the theoretical maximum of `17 GB/s`.
 
         The prefetcher disabled still seems to decrease performance within `L3`
         but improves it for a single thread in main memory.
@@ -503,7 +503,7 @@ Be careful when interpreting the output.
     3. Intel Core i9-7900X
 
         Since the memory used in the computer is `DDR4-2133` not the maximum rate `DDR4-2666`,
-        the theoritical bandwidth should be about `68 GB/s` rather than `85 GB/s`
+        the theoretical bandwidth should be about `68 GB/s` rather than `85 GB/s`
         as listed on Intel ARK.
 
         For the raw data, see these CSV files for using [normal stores](https://github.com/nacs-lab/datastream-test/blob/398ff3c1ced76acc093562df888646b9b5213da0/data/write-bandwidth-i9-7900x.csv), with the [prefetcher disabled](https://github.com/nacs-lab/datastream-test/blob/398ff3c1ced76acc093562df888646b9b5213da0/data/write-bandwidth-no-prefetch-i9-7900x.csv), and with [non-temporal stores](https://github.com/nacs-lab/datastream-test/blob/398ff3c1ced76acc093562df888646b9b5213da0/data/write-bandwidth-nt-i9-7900x.csv).
@@ -528,7 +528,7 @@ Be careful when interpreting the output.
         and especially for main memory of course.
         It's also very clear that one or two cores is not enough to saturate the bandwidth
         to any shared cache/memory and the prefetcher helps here for 3 threads and above.
-        The maximum bandwidth achieved is about `27 GB/s`, slower than the theoritical maximum
+        The maximum bandwidth achieved is about `27 GB/s`, slower than the theoretical maximum
         of `34 GB/s`.
 
         Looking at the cache miss rate:
@@ -544,14 +544,14 @@ Be careful when interpreting the output.
         The lines are still very flat. However, similar to normal stores,
         at least three threads must be used
         (in fact, three threads seems to achieve the best performance here)
-        in order to saturate the store bandwith.
-        The maximum bandwith achieved is about `60 GB/s`
-        which is in between the deviation from the theoritical max of `68 GB/s`
+        in order to saturate the store bandwidth.
+        The maximum bandwidth achieved is about `60 GB/s`
+        which is in between the deviation from the theoretical max of `68 GB/s`
         compared to the previous ones.
 
-    In general, the results roughly matches what I was expecting and
+    In general, the results roughly match what I was expecting and
     we see very similar effects on different CPUs but with different importance.
-    It's nice that the prefetcher has minimum negative effect with multiple threads
+    It's nice that the prefetcher has minimal negative effect with multiple threads
     for `L3` cache and we can achieve about `80 %` to `95 %`
     of the theoretical memory bandwidths in all tests.
     It's a bit unfortunate that the server CPU (i9-7900X) isn't able to achieve

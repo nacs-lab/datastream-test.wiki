@@ -3,9 +3,9 @@ making it suitable for generating the large amount of data we need to feed the A
 There are, however, many challenges due to the difference between the CPU and the GPU.
 Fundamentally, the two issues are that,
 
-1. The GPUs are designed for doing massivly parallelized computation.
+1. The GPUs are designed for doing massively parallelized computation.
 
-    This (at the moment at least) necessitate a fairly different programming model
+    This (at the moment at least) necessitates a fairly different programming model
     from what is typically used on the CPU.
     Together with the general lack of hardware support for certain features
     like code loading, linking or function pointers,
@@ -45,7 +45,7 @@ In terms of the decisions we need to make that are directly related to our goal,
     Therefore, we have to link or compile the ramp functions with the sine wave functions.
     Function pointer is also used on the CPU to allocate channels to different workers
     in a flexible way and this also has to be done differently on the GPU.
-    Thanksfully, we know ahead of time all the ramp functions that we'll need
+    Thankfully, we know ahead of time all the ramp functions that we'll need
     so we can essentially compile all the ramp functions together
     and use a big switch statement to select the one to use at runtime.
 
@@ -64,11 +64,11 @@ In terms of the decisions we need to make that are directly related to our goal,
     which makes it difficult to do custom code generation.
     Both NVIDIA and AMD also have their lower level APIs and (virtual) instruction sets
     which should provide all the functions we need
-    but we must write code for each vender separately.
+    but we must write code for each vendor separately.
 
-    Other supposedly vendor neutral APIs also exists like SYCL, HSA, oneAPI etc
+    Other supposedly vendor neutral APIs also exist like SYCL, HSA, oneAPI etc
     but they are either OpenCL based (therefore basically have the same constraints)
-    or isn't supported by NVIDIA (surprise), and are generally less mature than OpenCL
+    or aren't supported by NVIDIA (surprise), and are generally less mature than OpenCL
     at the moment.
 
     Despite all these, we'll likely start with OpenCL.
@@ -102,22 +102,22 @@ In terms of the decisions we need to make that are directly related to our goal,
 
         Most of the consumer GPUs are designed for gamers
         and also for machine learning applications these days.
-        Both of these needs relatively low precision,
+        Both of these need relatively low precision,
         either single or half (including BF16).
         Because of this most consumer GPUs are only optimized for no more than
-        single percision computation. Any GPUs that has good double precision support
-        are considerred high end and are mostly designed for HPC applications
+        single precision computation. Any GPUs that have good double precision support
+        are considered high end and are mostly designed for HPC applications
         (where people care less about the acquisition cost).
-        Moreover, vendors artifitially limits the double precision throughput
+        Moreover, vendors artificially limit the double precision throughput
         on their consumer GPUs so that they can force the HPC users
-        to by the much more expensive cards.
+        to buy the much more expensive cards.
 
         Although the sine wave generation is done using single precision,
         the parameter computation is currently defined to be done using double precision
         since that's what matlab does by default.
         We could in principle relax this requirement (maybe in an opt-in way)
         but it would still be good to have better double precision performance.
-        In this regard, the AMD consumers seems to have better double precision performance
+        In this regard, the AMD consumer GPUs seem to have better double precision performance
         than the NVIDIA ones (1/16 vs 1/32 of single precision performance).
         AMD also has Radeon VII which offers a double precision performance 1/4 that of
         single precision which seems to be the best match for our use.
@@ -134,10 +134,10 @@ In terms of the decisions we need to make that are directly related to our goal,
     and the computation of a later time requires the phase calculation from previous times,
     and assigning channels to works.
     I am not yet sure if the best option is to have each kernel work on only a single channel
-    or is it better to let each kernel work on more than one channels
+    or is it better to let each kernel work on more than one channel
     to reduce the memory consumption and save some memory bandwidth.
     The size of the buffer for each kernel run also needs to be managed.
-    With most of the previous decision already made at this point,
+    With most of the previous decisions already made at this point,
     this is the main area we need performance testing.
 
 To summarize, what we will need to write code/test are,

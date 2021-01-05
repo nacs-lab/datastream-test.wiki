@@ -1,4 +1,4 @@
-The time points increases monotonically by a small amount for each point
+The time points increase monotonically by a small amount for each point
 so it is more efficient to record only the time differences between each point.
 To further reduce the number and to take advantage of the fact that the time differences
 should be very similar to each other, we also record the minimum time differences
