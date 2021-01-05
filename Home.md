@@ -15,3 +15,7 @@ Computation on the CPU:
 3. [Ring buffer between two threads](Ring-Buffer-Between-Two-Threads)
 
 4. [Combined test with multiple threads](Summing-Computation-From-Multiple-Threads)
+
+Computation on the GPU:
+
+1. [Introduction](Introduction-for-Generating-Data-on-the-GPU)
