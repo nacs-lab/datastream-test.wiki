@@ -60,25 +60,29 @@ In terms of the decisions we need to make that are directly related to our goal,
     NVIDIA's attempt at vendor locking everyone who uses their hardware.
     The cross-platform API for this is OpenCL which is well supported by both Intel and AMD
     but not NVIDIA. In particular, the NVIDIA OpenCL driver does not currently (Jan. 2021)
-    support specifying the code using the vendor neutral intermediate representation (SPIR)
+    OpenCL 2.0. It also seems that no one apart from Intel supports SPIR-V
+    which is the vendor neutral intermediate representation for OpenCL 2.0.
     which makes it difficult to do custom code generation.
-    Both NVIDIA and AMD also have their lower level APIs and (virtual) instruction sets
+    Both NVIDIA and AMD do have their lower level APIs and (virtual) instruction sets
     which should provide all the functions we need
     but we must write code for each vendor separately.
 
     Other supposedly vendor neutral APIs also exist like SYCL, HSA, oneAPI etc
     but they are either OpenCL based (therefore basically have the same constraints)
-    or aren't supported by NVIDIA (surprise), and are generally less mature than OpenCL
-    at the moment.
+    or aren't supported by NVIDIA (surprise), and are generally less mature
+    in terms of stability and vendor support than OpenCL at the moment.
 
     Despite all these, we'll likely start with OpenCL.
     Apart from the code generation which we only need in the real code,
     all drivers should support all the other functions we need.
     We simply need to write all the code in terms of OpenCL C code as strings
     which is what we prefer during testing anyway.
-    Code generation is also slightly easier for OpenCL since
-    the API for it is the most similar to the API for other users.
-    It should be possible to port to other platforms/APIs later.
+    After that, we'll need to figure out how the code general can work
+    and hopefully LLVM + the open source ROCm stack can make this reasonably
+    easy to do on AMDGPU. NVIDIA GPU support could be added in a similar way
+    using the LLVM NVPTX backend.
+    Hopefully we can keep using the OpenCL API to manage the buffers, kernels
+    and the command queue.
 
 3. Selection of GPU.
 
