@@ -24,7 +24,7 @@ at the input of the function which might cause a few `ULP` of difference
 (one `ULP` for the input value which could be more than the `ULP` at `1.0`).
 However, over the range of our input, this should not cause more than `16 ULP` of error.
 
-We'll measure the error in terms of the `ULP` for single precision floating point `1.0`
+We'll measure the error in terms of the single precision `ULP` at `1.0`
 (i.e. `std::numeric_limits<float>::epsilon()`).
 Since the resolution of the AWG is 16-bit or `256 ULP`, anything around `1 ULP` basically
 won't show up without more than 100 traps. Even around `10 ULP` should be pretty safe
@@ -46,6 +46,9 @@ For OpenCL, we have the following platforms and devices.
     This is the most interesting one to test.
 
 The results of the tests can be found in [`data/cl-compute-accuracy`](https://github.com/nacs-lab/datastream-test/tree/1333be2c1bca4f6919e6d205f89f1631faf7ce12/data/cl-compute-accuracy) and [`data/cpu-compute-accuracy`](https://github.com/nacs-lab/datastream-test/tree/1333be2c1bca4f6919e6d205f89f1631faf7ce12/data/cpu-compute-accuracy) for the OpenCL implementations and our CPU implementation respectively. The plot for the results are shown below.
+The `x` axes are the input to the `sin` function
+and the `y` axes are the error in unit of single precision `ULP` at `1.0`.
+Errors around and below `10` are generally acceptable.
 
 ![Accuracy Result](https://github.com/nacs-lab/datastream-test/blob/1333be2c1bca4f6919e6d205f89f1631faf7ce12/imgs/compute-accuracy.png)
 
