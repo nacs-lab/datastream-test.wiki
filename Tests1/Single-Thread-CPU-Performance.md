@@ -9,6 +9,10 @@ the steps to forward the time/phase or adding the sine waves together.
 This is done using the kernels (`*::calc_dry`) in [`helpers/cpu_kernel.h`](https://github.com/nacs-lab/datastream-test/blob/3d87056bdc8517572fac02afd76967e416acbc2e/helpers/cpu_kernel.h)
 The test itself is in [`cpu-single-thread-dry.cpp`](https://github.com/nacs-lab/datastream-test/blob/3d87056bdc8517572fac02afd76967e416acbc2e/test/cpu/cpu-single-thread-dry.cpp)
 
+For the accuracy of the `sin` functions used in this test
+and how it compares to other implementations
+see [the computation accuracy test](Computation-Accuracy-of-Various-sin-Implemenations).
+
 1. Intel Core i9-10885H
 
     CPU frequency governor: powersave
