@@ -112,3 +112,14 @@ As mentioned before, we have three different platforms to test.
     AMD Radeon RX 5500 XT
 
     ![Performance](https://github.com/nacs-lab/datastream-test/blob/5bce3d5bffa225cb44db869aaac69aecba488583/imgs/cl-dry-compute_amd-gpu-gfx1012.png)
+
+    Unlike the Intel GPU driver, the out of order queue does not seem to make too much
+    a difference here. The initial overhead for scheduling the kernel seems to be slightly
+    higher at about `100 us`, which makes some sense due to the PCIe bus,
+    but the time per run is much lower at about `2.5 us`.
+    There also seem to be a fixed overhead per element of about `20 ps`.
+
+    For the performance of `sin` and `native_sin`, the `native_sin` appears to be much faster.
+    The time is about `13 ps` for `sin` and about `2 ps` for `native_sin`.
+    Since the `native_sin` already give us enough accuracy,
+    we should be able to use it to generate hundreds of traps on this GPU.
