@@ -160,7 +160,7 @@ To summarize, what we will need to write code/test are,
     Both when the result needs to be sent back to the host/CPU/main memory,
     and when a second kernel is queued to consume the result on the GPU.
 
-4. Throughput of sine function computation
+4. [Throughput of sine function computation](OpenCL-sin-Performance)
 
 5. Generating the parameters and accumulating phase on the GPU
 
