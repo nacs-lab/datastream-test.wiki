@@ -38,7 +38,7 @@ For OpenCL, we have the following platforms and devices.
 
 1. Intel's OpenCL CPU runtime on the i7-6700K and i9-10885H CPUs.
 
-2. Intel's Graphic OpenCL runtime for the GPUs on the two CPUs above
+2. Intel's Compute OpenCL runtime for the GPUs on the two CPUs above
    which are UHD 530 and UHD 640 respectively.
 
 3. AMD's ROCm OpenCL driver on AMD Radeon RX 5500 XT
@@ -69,3 +69,5 @@ The `native_sin` error is a little too large for us.
 The Intel CPU `sin` and `native_sin` implementations appears to be terrible
 which is also a bit surprising. It seems to exceed the error bound from the OpenCL spec
 even within the first period. I guess we are not using it to replace our implementation...
+
+Now we know what accuracy each option has, let's [check the performance](OpenCL-sin-Performance).

@@ -21,3 +21,5 @@ Computation on the GPU:
 1. [Introduction](Introduction-for-Generating-Data-on-the-GPU)
 
 2. [Computation accuracy](Computation-Accuracy-of-Various-sin-Implemenations)
+
+3. [Performance of sin function](OpenCL-sin-Performance)
