@@ -123,3 +123,6 @@ As mentioned before, we have three different platforms to test.
     The time is about `13 ps` for `sin` and about `2 ps` for `native_sin`.
     Since the `native_sin` already give us enough accuracy,
     we should be able to use it to generate hundreds of traps on this GPU.
+
+Given the performance and accuracy of the Intel CPU OpenCL implementation,
+we will ignore it from this point on and run our tests only on the GPUs.
