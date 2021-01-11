@@ -34,16 +34,72 @@ in case the optimal choice isn't usable due to driver conflict.
     We may experiment with operating on multiple buffers simultaneously in an out-of-order
     command queue in the future to better match the real usage.
 
-    The full code for the test can be found in [`opencl-write-bandwidth.cpp`](https://github.com/nacs-lab/datastream-test/blob/a31e1c8d5a5cba526083c5c00d1369cf314cfa65/test/opencl/opencl-write-bandwidth.cpp) and the results can be found under [`data/cl-write-bandwidth`](https://github.com/nacs-lab/datastream-test/tree/a31e1c8d5a5cba526083c5c00d1369cf314cfa65/data/cl-write-bandwidth).
+    The full code for the test can be found in [`opencl-write-bandwidth.cpp`](https://github.com/nacs-lab/datastream-test/blob/df1655f83258c8a316587359f9e733b4941c918c/test/opencl/opencl-write-bandwidth.cpp) and the results can be found under [`data/cl-write-bandwidth`](https://github.com/nacs-lab/datastream-test/tree/df1655f83258c8a316587359f9e733b4941c918c/data/cl-write-bandwidth).
+    The test results are plotted below.
+    The left and the right plots are showing the same data with different x-axis.
+    Different lines corresponds to different buffer size in bytes.
+    The red dotted line marked the maximum thoughput according to the spec.
+    For the Intel integrated GPU, this is the maximum bandwidth of the RAM
+    as listed on the CPU spec (Note that this bandwidth is approximately achieved
+    from the CPU only using non-temporal stores to the main memory
+    and the bandwidth with normal stores the bandwidth is about half of this).
+    For the AMD GPU, this number is obtained from
+    [Wiki](https://en.wikipedia.org/wiki/Radeon_RX_5000_series).
 
     1. Intel UHD 530
 
-        ![Performance](https://github.com/nacs-lab/datastream-test/blob/a31e1c8d5a5cba526083c5c00d1369cf314cfa65/imgs/cl-write-bandwidth_intel-gpu-1912.png)
+        ![Performance](https://github.com/nacs-lab/datastream-test/blob/df1655f83258c8a316587359f9e733b4941c918c/imgs/cl-write-bandwidth_intel-gpu-1912.png)
 
     2. Intel UHD 640
 
-        ![Performance](https://github.com/nacs-lab/datastream-test/blob/a31e1c8d5a5cba526083c5c00d1369cf314cfa65/imgs/cl-write-bandwidth_intel-gpu-9bc4.png)
+        ![Performance](https://github.com/nacs-lab/datastream-test/blob/df1655f83258c8a316587359f9e733b4941c918c/imgs/cl-write-bandwidth_intel-gpu-9bc4.png)
 
     3. AMD Radeon RX 5500 XT
 
-        ![Performance](https://github.com/nacs-lab/datastream-test/blob/a31e1c8d5a5cba526083c5c00d1369cf314cfa65/imgs/cl-write-bandwidth_amd-gpu-gfx1012.png)
+        ![Performance](https://github.com/nacs-lab/datastream-test/blob/df1655f83258c8a316587359f9e733b4941c918c/imgs/cl-write-bandwidth_amd-gpu-gfx1012.png)
+
+    For the Intel GPUs, the throughput appears to be lower than the number from the spec
+    though it also seems to be more than the CPU bandwidth with normal stores.
+    Assuming we are actually writing to the main memory instead of a shared cache,
+    I assume this means that the GPU has a weaker memory model than the CPU
+    and is able to write to the memory without fetching the cacheline first.
+    Apart from some occasional points with large delay
+    (not particularly surprising or worrying since these are the GPUs that's running the graphic
+    on the corresponding computer), neither the repetition
+    nor the amount of data written per kernel has a big effect.
+    This makes sense since the throughput for smaller buffer sizes
+    appears to be mainly limited by the `12` to `15 us` of per-run overhead.
+    The actual memory bandwidth becomes the main limiting factor
+    for buffers around `1 MiB`.
+
+    For the AMD GPU, the maximum throughput achieved is extremely closed to the theoretical value.
+    [An old OpenCL optimization guide](http://developer.amd.com/wordpress/media/2013/12/AMD_OpenCL_Programming_Optimization_Guide2.pdf)
+    from AMD seems to suggest that (page 1-6, Table 1.1) the write bandwidth is supposed to be
+    half that of read bandwidth to the GPU memory.
+    I assume AMD either fixed/improved their write pathway to achieve
+    equal read and write bandwidth or the quoted number is for write
+    and the read bandwidth is even higher (this would make some sense since
+    it is really hard to do any useful work on a GPU without writing to a lot of memory...).
+    The `20 ps` of per-kernel overhead we measured
+    also doesn't seem to be too much a limitation since the memory write per kernel
+    does not seem to matter very much.
+    For small buffer sizes, the achieved throughput is pretty similar to what we expect
+    from the overhead of scheduling a kernel run although the dependency
+    on the repetition count is a little weaker and noisier than what I expected.
+    What is interesting, however, is that the throughput achieved a local maximum
+    for buffer size of `0.5 MiB` before it dips down slightly and proceed further.
+    According to some sources, this is the size of the `L1` cache on the GPU
+    and it may also be some threshold in the driver regarding buffer allocation.
+    In any case, the throughput for buffer size of `1 MiB` and up
+    seems to have a clearer and cleaner dependency on the repitition count,
+    which suggests that a buffer above this threshold incurs
+    a large one time overhead in the command queue.
+    In fact, the results fits quite well with such a model
+    ![Fit](https://github.com/nacs-lab/datastream-test/blob/df1655f83258c8a316587359f9e733b4941c918c/imgs/cl-write-bandwidth_amd-gpu-gfx1012-large_buff.png)
+    which suggests that the bandwidth is `231.6(30) GB/s`,
+    the initial fixed cost is `2.199(85) ms`
+    and the fixed cost per run (repitition) is `8.35 (78) us`.
+    I'm not sure where all these overhead comes from though the initial cost
+    make me suspect that the driver is doing something.
+    Maybe we can test with by always allocating the buffer of the same size/large enough size
+    and maybe also try `CL_MEM_HOST_NO_ACCESS` to give the driver more hint.
