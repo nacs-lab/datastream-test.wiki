@@ -103,3 +103,6 @@ in case the optimal choice isn't usable due to driver conflict.
     make me suspect that the driver is doing something.
     Maybe we can test with by always allocating the buffer of the same size/large enough size
     and maybe also try `CL_MEM_HOST_NO_ACCESS` to give the driver more hint.
+    The overhead also means that we need to do a lot of work per run
+    in order not to be limited by these. It’ll be interesting to see if we can
+    Achieve a similar effect by schedule multiple kernels to run simultaneously.
