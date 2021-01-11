@@ -126,3 +126,4 @@ As mentioned before, we have three different platforms to test.
 
 Given the performance and accuracy of the Intel CPU OpenCL implementation,
 we will ignore it from this point on and run our tests only on the GPUs.
+The next thing we will test is the [memory bandwidth of the GPU](GPU-Memory-Bandwidth).

@@ -23,3 +23,5 @@ Computation on the GPU:
 2. [Computation accuracy](Computation-Accuracy-of-Various-sin-Implemenations)
 
 3. [Performance of sin function](OpenCL-sin-Performance)
+
+4. [Memory bandwidth](GPU-Memory-Bandwidth)
