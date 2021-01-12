@@ -147,3 +147,27 @@ in case the optimal choice isn't usable due to driver conflict.
     3. AMD Radeon RX 5500 XT
 
         ![Performance](https://github.com/nacs-lab/datastream-test/blob/48c9d7612525e29350b7cd59a7f300aa891d7956/imgs/cl-write-bandwidth-mem-type_amd-gpu-gfx1012.png)
+
+    On the Intel GPUs, it seems that nothing other than the memory written per run
+    has any effect. This is probably not very surprising (given what we've seen above)
+    since they don't have their own memory and directly use the system one.
+    It's exactly the same type of memory no matter what properties we request.
+
+    Things are a bit more intersting on the AMD discrete GPU.
+    First thing to note is that the buffer allocation size
+    has absolutely no effect on the performance...
+    On one hand this is good that we don't need to play tricks with the allocation size
+    to convince the driver to do the right thing. On the other hand though,
+    we still have no idea where the one time overhead come from
+    when a run touches `1 MiB` of memory or more...
+    The effect we've observed above seems to be pretty stable and we can see that
+    in all the plots for different buffer allocation sizes
+    and device or host read/write permissions.
+    The only exception (and in fact the only ones showing something different
+    from the measurements above) is the buffer with host pointer allocated.
+    For small buffer sizes (which I assume is the `L1` size on the GPU)
+    the throughput remains similar to other ones.
+    However, for larger sizes, the throughput becomes saturated at about `7 GiB/s`,
+    which is the bandwidth we expect from the PCIe 3.0 x8 on the card,
+    so it seems that requiring a host pointer puts the buffer in the system memory
+    and the GPU will directly write to that memory.
