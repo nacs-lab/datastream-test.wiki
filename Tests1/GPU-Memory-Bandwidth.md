@@ -106,3 +106,44 @@ in case the optimal choice isn't usable due to driver conflict.
     The overhead also means that we need to do a lot of work per run
     in order not to be limited by these. It’ll be interesting to see if we can
     Achieve a similar effect by schedule multiple kernels to run simultaneously.
+
+2. So next let's check if the memory types changes the performance.
+
+    The variables I can find to change are:
+
+    1. Host access of the buffer. The types that we'll test are
+
+        Read write (RW), read only (RO) and no access (NX).
+
+    2. Host pointer (shown as Host Ptr in the plot titles).
+
+        We will only test this with read write host access
+        since thats the only one that makes sense...
+
+    3. Device access of the buffer. Of course we need write access from the device
+       so the two types to test are read write (RW) and write only (WO).
+
+    4. Buffer sizes
+
+        In additional to only allocating the size we need,
+        we'll also test when we always allocate at least `4 MiB` and `32 MiB` of memory.
+
+    This time we have repeated the measurements many times for the same parameter.
+    The dots show the directly measured data whereas
+    the lines show the averaged values.
+    We use the same line styles and colors as the tests above.
+
+    The full code for the test can be found in [`opencl-write-bandwidth-mem-type.cpp`](https://github.com/nacs-lab/datastream-test/blob/48c9d7612525e29350b7cd59a7f300aa891d7956/test/opencl/opencl-write-bandwidth-mem-type.cpp) and the results can be found under [`data/cl-write-bandwidth-mem-type`](https://github.com/nacs-lab/datastream-test/tree/48c9d7612525e29350b7cd59a7f300aa891d7956/data/cl-write-bandwidth-mem-type).
+    The test results are plotted below.
+
+    1. Intel UHD 530
+
+        ![Performance](https://github.com/nacs-lab/datastream-test/blob/48c9d7612525e29350b7cd59a7f300aa891d7956/imgs/cl-write-bandwidth-mem-type_intel-gpu-1912.png)
+
+    2. Intel UHD 640
+
+        ![Performance](https://github.com/nacs-lab/datastream-test/blob/48c9d7612525e29350b7cd59a7f300aa891d7956/imgs/cl-write-bandwidth-mem-type_intel-gpu-9bc4.png)
+
+    3. AMD Radeon RX 5500 XT
+
+        ![Performance](https://github.com/nacs-lab/datastream-test/blob/48c9d7612525e29350b7cd59a7f300aa891d7956/imgs/cl-write-bandwidth-mem-type_amd-gpu-gfx1012.png)
