@@ -171,3 +171,32 @@ in case the optimal choice isn't usable due to driver conflict.
     which is the bandwidth we expect from the PCIe 3.0 x8 on the card,
     so it seems that requiring a host pointer puts the buffer in the system memory
     and the GPU will directly write to that memory.
+
+3. Concurrent read/write
+
+    From the previous two tests, it's clear that the only limitation we've found so far
+    is the requirement of having enough parallelism in order to hide some fixed cost.
+    However, the buffer size/memory touched per run required is on the order of
+    `MiB`s which is somewhat larger than we would like for latency concern,
+    i.e. we do not want to generate too much data ahead of time in certain cases
+    so that we can make update to the output without too much delay.
+    Although we probably don't need the full bandwidth to the memory
+    by putting more computations in a single kernel, it'll still be interesting to know
+    if we can reduce the cost by scheduling more kernels in parallel in an out-of-order queue.
+    By doing this, we can figure out if the performance is a function of the memory per run
+    or the total number of the work that the GPU can work on simutaniously.
+    I assume scheduling more works like this can take advantage of the hardware scheduler
+    on the GPU although if any overhead is caused by the host/driver side
+    there will be minimal effect.
+    If this does not work, we might need to play with some tricks
+    to do the job of multiple kernels in a single one with branches
+    (we might need to do something like this anyway and we need to be careful
+    not to create divergent branches).
+
+    Instead of only testing the write, we'll also measure the bandwidth
+    when we are doing reading and writing at the same time.
+    The kernel we use will simply copy one buffer to the other and back.
+    We'll use event to make each kernel to depend on the previous kernel that
+    operated on the same buffer. For testing of concurrent read/write,
+    we'll create multiple pairs of buffers with their independent dependency chain
+    so that in principle one kernel from each dependency chain could run at any given time.
