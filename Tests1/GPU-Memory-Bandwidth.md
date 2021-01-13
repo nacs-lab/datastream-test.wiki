@@ -200,3 +200,55 @@ in case the optimal choice isn't usable due to driver conflict.
     operated on the same buffer. For testing of concurrent read/write,
     we'll create multiple pairs of buffers with their independent dependency chain
     so that in principle one kernel from each dependency chain could run at any given time.
+
+    The full code for the test can be found in [`opencl-parallel-rw.cpp`](https://github.com/nacs-lab/datastream-test/blob/bb92654ba15b388ececeb2f67e59bddedf22c5dc/test/opencl/opencl-parallel-rw.cpp) and the results can be found under [`data/cl-parallel-rw`](https://github.com/nacs-lab/datastream-test/tree/bb92654ba15b388ececeb2f67e59bddedf22c5dc/data/cl-parallel-rw).
+    The test results are plotted below.
+
+    The stream numbers below refers to the number of independent dependency chains that
+    can in priciple be run simultaneously.
+    The data are plotted similar to the previous measurement
+    and with the same color and line styles
+    where the dots show the directly measured data and
+    the lines show the averaged values.
+    Since the memory access count and the total memory size are now also affected
+    by the number of streams, the buffer sizes and the performance needs to be interpret
+    slightly different in this case.
+    The size in the legend still refers to the size in bytes of each buffer
+    and `4` times the global size for each `enqueueNDRangeKernel` call,
+    but the total buffer size is this multiplied by two and the stream number
+    since we are copying back and forth between two buffers on each stream.
+    Additionally, the throughput plotted is the total throughput on all stream
+    and the throughput achieved on each stream is lower than this value.
+    In additional to the red dotted line showing the maximum throughput from the spec
+    a green dotted line shows half this value in order to account for the simultaneous
+    read and write taking about twice the bandwidth.
+
+    1. Intel UHD 530
+
+        Throughput as a function of repitition for different stream numbers.
+
+        ![Performance for different stream numbers](https://github.com/nacs-lab/datastream-test/blob/bb92654ba15b388ececeb2f67e59bddedf22c5dc/imgs/cl-parallel-rw_intel-gpu-1912_nrep.png)
+
+        Throughput as a function of stream numbers for different repititions.
+
+        ![Performance for different repitition numbers](https://github.com/nacs-lab/datastream-test/blob/bb92654ba15b388ececeb2f67e59bddedf22c5dc/imgs/cl-parallel-rw_intel-gpu-1912_nstream.png)
+
+    2. Intel UHD 640
+
+        Throughput as a function of repitition for different stream numbers.
+
+        ![Performance for different stream numbers](https://github.com/nacs-lab/datastream-test/blob/bb92654ba15b388ececeb2f67e59bddedf22c5dc/imgs/cl-parallel-rw_intel-gpu-9bc4_nrep.png)
+
+        Throughput as a function of stream numbers for different repititions.
+
+        ![Performance for different repitition numbers](https://github.com/nacs-lab/datastream-test/blob/bb92654ba15b388ececeb2f67e59bddedf22c5dc/imgs/cl-parallel-rw_intel-gpu-9bc4_nstream.png)
+
+    3. AMD Radeon RX 5500 XT
+
+        Throughput as a function of repitition for different stream numbers.
+
+        ![Performance for different stream numbers](https://github.com/nacs-lab/datastream-test/blob/bb92654ba15b388ececeb2f67e59bddedf22c5dc/imgs/cl-parallel-rw_amd-gpu-gfx1012_nrep.png)
+
+        Throughput as a function of stream numbers for different repititions.
+
+        ![Performance for different repitition numbers](https://github.com/nacs-lab/datastream-test/blob/bb92654ba15b388ececeb2f67e59bddedf22c5dc/imgs/cl-parallel-rw_amd-gpu-gfx1012_nstream.png)
