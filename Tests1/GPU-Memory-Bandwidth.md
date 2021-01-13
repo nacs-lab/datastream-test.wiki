@@ -267,7 +267,10 @@ in case the optimal choice isn't usable due to driver conflict.
     on the GPU and can be hidden by the GPU scheduler when enough work is given.
     It is still somewhat strange that there's a one time cost (or latency) of about `2 ms`
     when we are accessing enough memory (It's not strange that there is such a cost
-    but I would expect a smaller one).
+    but I would expect a smaller one). It might be worth measuring the latency somehow
+    to see if that is indeed the issue. Such a measurement would also be useful
+    later to figure out what's the delay between when we schedule some data to be generated
+    and when we get the final result.
 
     Confirming this gives us much more scheduling flexibility and can help us
     increase the parallelism we can express to the GPU within each time frame.
