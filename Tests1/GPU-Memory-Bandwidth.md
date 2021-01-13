@@ -252,3 +252,24 @@ in case the optimal choice isn't usable due to driver conflict.
         Throughput as a function of stream numbers for different repititions.
 
         ![Performance for different repitition numbers](https://github.com/nacs-lab/datastream-test/blob/bb92654ba15b388ececeb2f67e59bddedf22c5dc/imgs/cl-parallel-rw_amd-gpu-gfx1012_nstream.png)
+
+
+    Being mainly limited by the scheduling overhead (or that the driver isn't scheduling
+    the kernels to run concurrently), the Intel GPU does not seem to benefit
+    much from having multiple streams. If anything, the only effect seems to be
+    the drop in performance when the total buffer sizes exceed the `L3` cache size.
+
+    Things are again more interesting on the AMD GPU.
+    To start with, there is definately a dependency on the stream number from the second plot,
+    which is good. Also not perfect, the points with twice the stream number
+    is fairly closed to the performance using twice the buffer size.
+    This suggests that this overhead indeed seems to be related to the memory access
+    on the GPU and can be hidden by the GPU scheduler when enough work is given.
+    It is still somewhat strange that there's a one time cost (or latency) of about `2 ms`
+    when we are accessing enough memory (It's not strange that there is such a cost
+    but I would expect a smaller one).
+
+    Confirming this gives us much more scheduling flexibility and can help us
+    increase the parallelism we can express to the GPU within each time frame.
+    This should help us get higher performance and lower latency
+    though it does also mean that we have much more options to test later...
