@@ -35,8 +35,10 @@
     Huh, so there is a pretty big overhead on both GPUs and the overhead also seems to
     increase the uncertainty of the timing as well.
     Relatively speaking, the overhead on the AMD GPU is much larger
-    (3x for small sizes and remains significant until a buffer size of about `2` to `4 MiB`)
-    Howver, the absolute overhead is larger for the Intel GPU at small sizes
+    (3x for small sizes and remains significant until a buffer size of about `2` to `4 MiB`
+    and it also explains the drop in the throughput for the `32 MiB` buffer size
+    we saw in the last test).
+    However, the absolute overhead is larger for the Intel GPU at small sizes
     though the overhead on the Intel UHD 640 seems to become negative
     starting from `512 KiB` buffer...
     This overhead is a little too much for us
@@ -73,4 +75,14 @@
         ![Timing](https://github.com/nacs-lab/datastream-test/blob/33b6f4bad027383a4f2e740c4f2350b68dcd8fff/imgs/cl-wait-overhead_amd-gpu-gfx1012.png)
 
     It seems that the overhead on the Intel GPU are roughly the same or maybe slightly lower,
-    but it's completely gone on the AMD GPU.
+    but it's almost completely gone on the AMD GPU (basically negligible).
+    I assume this tell us something about the implementation in the driver
+    but I'm too lazy to figure that out. If I got time in the future,
+    I may post this as an improvement request to the ROCm repo,
+    after doing some more measurements (e.g. does the two give different time delay).
+    For now, we may prefer using waiting from a different thread
+    which isn't really harder for us to implement, or even on the same thread
+    with polling (maybe by checking event state, though it's possible that
+    polling the event state has a similar overhead).
+    For now, let's see if adding more work as well as transfering the buffer to the host
+    has any effect on the overhead.
