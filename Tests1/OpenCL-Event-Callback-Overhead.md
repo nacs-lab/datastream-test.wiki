@@ -47,3 +47,30 @@
     We should do more tests that are more closely mapped to the real workload
     including fewer event callbacks and doing it only on the result of `clEnqueueMapBuffer`.
     We'll also try to see if waiting on the event in another thread makes any difference...
+
+2. Overhead of waiting for events
+
+    Since the event callback seems to cause a lot of overhead,
+    let's see if waiting on the events have a similar effect.
+    We'll use exactly the same code as before but replace the event callbacks
+    with `clWaitForEvents` called in a loop on a different thread.
+    This time we have only one waiting variant and it corresponds to `CL_COMPLETE`
+    in the previous test.
+
+    The full code for the test can be found in [`opencl-wait-overhead.cpp`](https://github.com/nacs-lab/datastream-test/blob/33b6f4bad027383a4f2e740c4f2350b68dcd8fff/test/opencl/opencl-wait-overhead.cpp) and the results can be found under [`data/cl-wait-overhead`](https://github.com/nacs-lab/datastream-test/tree/33b6f4bad027383a4f2e740c4f2350b68dcd8fff/data/cl-wait-overhead).
+    The test results are plotted below in the same manner as the previous test.
+
+    1. Intel UHD 530
+
+        ![Timing](https://github.com/nacs-lab/datastream-test/blob/33b6f4bad027383a4f2e740c4f2350b68dcd8fff/imgs/cl-wait-overhead_intel-gpu-1912.png)
+
+    2. Intel UHD 640
+
+        ![Timing](https://github.com/nacs-lab/datastream-test/blob/33b6f4bad027383a4f2e740c4f2350b68dcd8fff/imgs/cl-wait-overhead_intel-gpu-9bc4.png)
+
+    3. AMD Radeon RX 5500 XT
+
+        ![Timing](https://github.com/nacs-lab/datastream-test/blob/33b6f4bad027383a4f2e740c4f2350b68dcd8fff/imgs/cl-wait-overhead_amd-gpu-gfx1012.png)
+
+    It seems that the overhead on the Intel GPU are roughly the same or maybe slightly lower,
+    but it's completely gone on the AMD GPU.
