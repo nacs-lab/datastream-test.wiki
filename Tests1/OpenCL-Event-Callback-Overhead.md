@@ -32,7 +32,8 @@
 
         ![Timing](https://github.com/nacs-lab/datastream-test/blob/1da67f0e97ec80c1b12a9952475c12309e8513c4/imgs/cl-event-overhead_amd-gpu-gfx1012.png)
 
-    Huh, so there is a pretty big overhead on both GPUs.
+    Huh, so there is a pretty big overhead on both GPUs and the overhead also seems to
+    increase the uncertainty of the timing as well.
     Relatively speaking, the overhead on the AMD GPU is much larger
     (3x for small sizes and remains significant until a buffer size of about `2` to `4 MiB`)
     Howver, the absolute overhead is larger for the Intel GPU at small sizes
