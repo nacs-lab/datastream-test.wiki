@@ -357,3 +357,7 @@ in case the optimal choice isn't usable due to driver conflict.
     which might be caused by the event callback?
     There also seems to be a decrease in performance for the largest buffer size
     which shows up in most of the plots this time but didn't happen before AFAICT.
+
+Since we may want to use event callbacks to schedule new work
+and to figure out when we can pass on new data to the output card,
+let's check [how much overhead they have](OpenCL-Event-Callback-Overhead) next.
