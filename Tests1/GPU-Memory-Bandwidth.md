@@ -289,6 +289,24 @@ in case the optimal choice isn't usable due to driver conflict.
     The full code for the test can be found in [`opencl-rw-latency.cpp`](https://github.com/nacs-lab/datastream-test/blob/3f9a8ad3403f859d9bd41582ccad9c79c99e0088/test/opencl/opencl-rw-latency.cpp) and the results can be found under [`data/cl-rw-latency`](https://github.com/nacs-lab/datastream-test/tree/3f9a8ad3403f859d9bd41582ccad9c79c99e0088/data/cl-rw-latency).
     The test results are plotted below.
 
+    Each lines in the plot below corresponds to different number of
+    independent dependency chains. All the times shown are the difference between
+    two events averaged over the repititions on the same dependency chains
+    after removing the first 1/8 and the last 1/16 of the samples,
+    e.g. time between queue time and complete time for the same data
+    or the difference between complete time and the start time for the next kernel
+    that depends on this kernel.
+    "Queue Rate" and "Complete Rate" shows the average time between queueing/completion
+    of consecutive runs in the same dependency chain.
+    "Queue -> Submit", "Submit -> Start" and "Start -> Complete"
+    shows the average time between queueing, submission, starting and completion
+    for the same run whereas "Complete -> Next Queue", "Complete -> Next Submit"
+    and "Complete -> Next Start" shows the time it takes from the completion of one run
+    to the queueing, submission or starting of the next run in the same dependency chain.
+    For the "Complete Rate" plot, the dashed line corresponds to the expected time
+    given the maximum bandwidth to memory (corresponds to the green dotted lines
+    in the plots for the previous test).
+
     1. Intel UHD 530
 
         ![Timing](https://github.com/nacs-lab/datastream-test/blob/3f9a8ad3403f859d9bd41582ccad9c79c99e0088/imgs/cl-rw-latency_intel-gpu-1912.png)
@@ -300,3 +318,42 @@ in case the optimal choice isn't usable due to driver conflict.
     3. AMD Radeon RX 5500 XT
 
         ![Timing](https://github.com/nacs-lab/datastream-test/blob/3f9a8ad3403f859d9bd41582ccad9c79c99e0088/imgs/cl-rw-latency_amd-gpu-gfx1012.png)
+
+    Overall, I'm not really seeing much of what I was hoping to see =( ...
+    For the Intel GPU, it seems that queueing is blocked by the completion
+    leading to a queueing rate that is very similar to that of completion.
+    Also, submission and completion essentially always happens at the same time
+    so I assume the driver doesn't really bother to get any of these events from the hardware.
+    The "Queue -> Submit" plot is the most interesting one.
+    For large buffer sizes (therefore large global work size)
+    the time is almost independent of the number of concurrent dependency chains
+    and is linear in the buffer size.
+    I assume this is the time it takes to **empty** the hardware work queue.
+    Since it is linear, it seems that the work queue can fit a fixed number of works
+    no matter the size of the work (up to our maximum size of `1024^2` at least)
+    (for example, if the driver split up a larger work into
+    multiple smaller works it should occupy more space in the queue and therefore reduce
+    the number of items in the queue and reduce the time it takes to empty the queue).
+    This time deviates from a simple linear scaling for smaller sizes
+    first due to the improvement in performance from works that fits in the L3 cache
+    and the for even smaller sizes drops down further when the CPU/driver/shceduling
+    overhead becomes more important and the queuing isn't able to keep up with the completion
+    of the kernels.
+
+    On the AMD GPU, there seems to be a host side software queue that can fit as many items
+    as the user wants since the queuing rate is very high and essentially doesn't depend on
+    the buffer size (isn't blocked by the completion).
+    All the plots with queueing time are essentially useless because of this.
+    The time measured between start and completion is also basically negligible
+    so the only events that matters is the submission and the start/completion.
+    The time between the submission and start seems to match the time between completions
+    over the number of concurrent dependency chains which suggests that each kernel
+    always runs one by one without overlap. This is confirmed by short time between
+    completion and the next submission for a single chain.
+    What's unexpected is that there isn't anything that can explain the `2 ms` delay
+    and there's also no drop in peformance above `512 KiB`
+    (in fact, the single chain `256 KiB` point seems to be worse than others).
+    This seems to be caused by a lower performance for the smaller buffer sizes
+    which might be caused by the event callback?
+    There also seems to be a decrease in performance for the largest buffer size
+    which shows up in most of the plots this time but didn't happen before AFAICT.
