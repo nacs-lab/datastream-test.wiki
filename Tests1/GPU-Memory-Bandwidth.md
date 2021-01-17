@@ -276,3 +276,27 @@ in case the optimal choice isn't usable due to driver conflict.
     increase the parallelism we can express to the GPU within each time frame.
     This should help us get higher performance and lower latency
     though it does also mean that we have much more options to test later...
+
+4. Latency test
+
+    Next let's see if we can observe the `2 ms` in the latency.
+    We'll run the same kernel as the last test and we'll record the time
+    when we enqueued the kernel, and when we recieved `CL_SUBMITTED`, `CL_RUNNING`
+    and `CL_COMPLETE` events. The implementation of these event callbacks are
+    going to be driver dependent so it might be hard to interpret
+    but let's see if we can observe any jump in the timing.
+
+    The full code for the test can be found in [`opencl-rw-latency.cpp`](https://github.com/nacs-lab/datastream-test/blob/3f9a8ad3403f859d9bd41582ccad9c79c99e0088/test/opencl/opencl-rw-latency.cpp) and the results can be found under [`data/cl-rw-latency`](https://github.com/nacs-lab/datastream-test/tree/3f9a8ad3403f859d9bd41582ccad9c79c99e0088/data/cl-rw-latency).
+    The test results are plotted below.
+
+    1. Intel UHD 530
+
+        ![Timing](https://github.com/nacs-lab/datastream-test/blob/3f9a8ad3403f859d9bd41582ccad9c79c99e0088/imgs/cl-rw-latency_intel-gpu-1912.png)
+
+    2. Intel UHD 640
+
+        ![Timing](https://github.com/nacs-lab/datastream-test/blob/3f9a8ad3403f859d9bd41582ccad9c79c99e0088/imgs/cl-rw-latency_intel-gpu-9bc4.png)
+
+    3. AMD Radeon RX 5500 XT
+
+        ![Timing](https://github.com/nacs-lab/datastream-test/blob/3f9a8ad3403f859d9bd41582ccad9c79c99e0088/imgs/cl-rw-latency_amd-gpu-gfx1012.png)
