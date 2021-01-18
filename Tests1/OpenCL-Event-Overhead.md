@@ -86,3 +86,62 @@
     polling the event state has a similar overhead).
     For now, let's see if adding more work as well as transfering the buffer to the host
     has any effect on the overhead.
+
+3. Event overhead with more complex dependency structure.
+
+    The structure we'll test will be very similar to what we use on the CPU.
+    We'll also organize the works into "workers" just like the CPU case,
+    although they do not correspond to actual worker threads and are just chains of
+    works that depend on the previous one (for phase computation in the real code).
+    The worker number is the maximum amount of works that can in principle be done in parallel
+    since only one work in each dependency chains can be worked on.
+    OTOH, the minimum amount of works that can be done in parallel is the number of
+    workers that takes no input from other workers.
+
+    As an aside, we could also schedule the works on the CPU in a similar fashion
+    (roughly equivalent to inventing an OpenCL-like API).
+    The biggest challenge would be to write an efficient queue to track the dependencies
+    and allow each work to be distributed to workers in a fair and efficient manner.
+    This should allow us to "oversubstribe" the CPU by creating more logical "workers"
+    than there are CPU cores. If we create the same number of logical workers with no input
+    as the number of CPU cores, we'll able to guarantee that all CPU's always have
+    some work to do at all time. The memory throughput requirement would be higher
+    since now each logical workers instead of each physical workers
+    are going to be writing to the memory so each buffer needs to be slightly smaller
+    in order to fit in the `L3` cache. The advantage of this is that
+    we can have very similar scheduling logic/code for the GPU and CPU path
+    and it might also simplify the issue of adding/removing channels.
+
+    Anyway, back to this test. We'll test cases with `7` and `28` workers
+    in the configuration `7 = 1 + 2 + 2 * 2` and `28 = 1 + 3 + 3 * 2 + 3 * 2 * 3`.
+    The output of the final kernel is outputted to a buffer with host pointer
+    and we enqueue a map buffer after the kernel.
+    We'll test with or without the callback and wait on the event from the map buffer.
+    Due to an initial coding error, we'll also test the case when we unmap the buffer vs not.
+    We'll map it at most `512` times so the leaking of map count should not be a problem here.
+
+    The full code for the test can be found in [`opencl-event-overhead-2.cpp`](https://github.com/nacs-lab/datastream-test/blob/d24e5ef388f0aac8a9ff9e6c697e228b5ee3d61f/test/opencl/opencl-event-overhead-2.cpp) and the results can be found under [`data/cl-event-overhead-2`](https://github.com/nacs-lab/datastream-test/tree/d24e5ef388f0aac8a9ff9e6c697e228b5ee3d61f/data/cl-event-overhead-2).
+    (Not very creative naming for the test I know... Run out of ideas on the naming...)
+
+    The test results are plotted below.
+    The left plots show the timing under different conditions with the legend marking
+    the exact condition with (`unmap`) or without unmapping the buffer,
+    with (`wait`) or without waiting for the event,
+    and with (`cb`) or without registering a callback on the event.
+    The worker number is shown in the title.
+    The right plot shows the difference between each line in the left plot
+    with the minimum averaged time for each buffer sizes
+    (which may or may not be the same condition for each buffer sizes).
+    This tells us what's the maximum overhead in each case.
+
+    1. Intel UHD 530
+
+        ![Timing](https://github.com/nacs-lab/datastream-test/blob/d24e5ef388f0aac8a9ff9e6c697e228b5ee3d61f/imgs/cl-event-overhead-2_intel-gpu-1912.png)
+
+    2. Intel UHD 640
+
+        ![Timing](https://github.com/nacs-lab/datastream-test/blob/d24e5ef388f0aac8a9ff9e6c697e228b5ee3d61f/imgs/cl-event-overhead-2_intel-gpu-9bc4.png)
+
+    3. AMD Radeon RX 5500 XT
+
+        ![Timing](https://github.com/nacs-lab/datastream-test/blob/d24e5ef388f0aac8a9ff9e6c697e228b5ee3d61f/imgs/cl-event-overhead-2_amd-gpu-gfx1012.png)
