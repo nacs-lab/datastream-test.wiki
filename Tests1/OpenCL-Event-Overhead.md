@@ -145,3 +145,29 @@
     3. AMD Radeon RX 5500 XT
 
         ![Timing](https://github.com/nacs-lab/datastream-test/blob/d24e5ef388f0aac8a9ff9e6c697e228b5ee3d61f/imgs/cl-event-overhead-2_amd-gpu-gfx1012.png)
+
+    In general the relative overhead is much smaller also it is still significant
+    for smaller worker numbers (i.e. fewer works per event) for event callback on the AMD GPU.
+
+    On the Intel UHD 530, there's almost no observable overhead at all
+    though unmapping the buffer does seem to cause some "outlier" points with long delay.
+    This trend becomes more consistent on the Intel UHD 640 where unmapping the buffer
+    seems to have a fixed relative overhead
+    (maybe the driver runs a loop to flush the cache or something?).
+    There's still no observable effect with the event callback or wait
+    probably because the overhead of roughly `10 us` we've seen before
+    is too small to be seen now.
+
+    On the AMD GPU, the unmapping has almost zero effect,
+    which is nice since we can write proper code without worrying about this.
+    Waiting for the event seems to cause a pretty small overhead (two to three `us`)
+    that we'll just ignore for now...
+    The main overhead still seem to come from event callback and it also seems to depend
+    on the buffer size in a non-trivial way.
+    It seems to start as roughly a fixed amount for small buffer sizes
+    then increases slightly between `4 MiB` and `15 MiB` total buffer sizes
+    (it's slightly different between the `7` and `28` worker ones
+    so it's not purely a function of work sizes) and then saturates
+    at about `0.4 ms` for larger buffer sizes.
+    Still not really sure what it is caused by and hopefully we can ignore it by using
+    `clWaitForEvents`.
