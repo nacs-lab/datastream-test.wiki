@@ -360,4 +360,4 @@ in case the optimal choice isn't usable due to driver conflict.
 
 Since we may want to use event callbacks to schedule new work
 and to figure out when we can pass on new data to the output card,
-let's check [how much overhead they have](OpenCL-Event-Callback-Overhead) next.
+let's check [how much overhead they have](OpenCL-Event-Overhead) next.

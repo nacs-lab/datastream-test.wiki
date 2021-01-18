@@ -26,4 +26,4 @@ Computation on the GPU:
 
 4. [Memory bandwidth](GPU-Memory-Bandwidth)
 
-5. [Event Overhead](OpenCL-Event-Callback-Overhead)
+5. [Event Overhead](OpenCL-Event-Overhead)
